@@ -110,7 +110,7 @@ function teacherPage(info,{materials = false} = {}) {
   const allStudents = info.links.filter(link => link.teacher_id === info.user.id);
   function studentCard(link) {
     const events = info.events.filter(event => event.student_id === link.student_id);
-    const {state:progress,submissions} = studyFromEvents(events,quizzes);
+    const {state:progress} = studyFromEvents(events,quizzes);
     const last = events.filter(event=>event.recorded_at).reduce((latest,event) =>
       Math.max(latest,Date.parse(event.recorded_at)),0);
     const byTopic = new Map();
@@ -118,10 +118,11 @@ function teacherPage(info,{materials = false} = {}) {
       const topic = quizTopics[key]?.[index];
       if (topic) byTopic.set(topicNames[topic],(byTopic.get(topicNames[topic]) ?? 0)+1);
     }
-    const recent = submissions.slice(-8).reverse();
+    const recent = [];
     const courseProgress = publishedLessons.map(id => {
       const groups = id === studyLesson ? quizzes : packAssessments(id);
-      const progress = studyFromEvents(events,groups,id).state;
+      const {state:progress,submissions:lessonSubmissions} = studyFromEvents(events,groups,id);
+      recent.push(...lessonSubmissions.map(attempt=>({attempt,group:groups[attempt.key],day:id})));
       if (id !== studyLesson) {
         for (const {key,index} of Object.values(progress.errors)) {
           const question = groups[key].questions[index];
@@ -131,12 +132,15 @@ function teacherPage(info,{materials = false} = {}) {
         }
       }
       const status = progress.completed ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
-      const score = key => progress.attempts[key] ? `${progress.attempts[key].score} / ${groups[key].questions.length}` : "未提交";
+      const score = key => progress.attempts[key]
+        ? teacherAttemptDetails(groups[key],progress.attempts[key])
+        : "未提交";
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
         ? [id===1?"—":`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
       return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score(id===1?"homework_ped":"homework"),...expanded];
     });
+    recent.sort((a,b)=>Date.parse(b.attempt.submittedAt)-Date.parse(a.attempt.submittedAt) || b.attempt.id.localeCompare(a.attempt.id));
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const courses = publishedLessons.map(lessonId => {
       const unlocked = info.releases.some(release => release.teacher_id === info.user.id &&
@@ -153,15 +157,41 @@ function teacherPage(info,{materials = false} = {}) {
         <div><span>待复习错题</span><strong>${Object.keys(progress.errors).length} 道</strong></div>
       </div>
       <div class="teacher-grid">
-        <div><h3>最新成绩</h3><ul class="teacher-list">${Object.entries(quizzes).map(([key,group]) => `<li><span>${group.name}</span><strong>${progress.attempts[key] ? `${progress.attempts[key].score} / ${group.questions.length}` : "未提交"}</strong></li>`).join("")}</ul></div>
+        <div><h3>第一课最新成绩</h3><ul class="teacher-list">${[...Object.entries(quizzes),["day01_handout_check",quizzes.day01_handout_check]].map(([key,group]) =>
+          `<li><span>${group.name}</span>${progress.attempts[key] ? teacherAttemptDetails(group,progress.attempts[key]) : "<strong>未提交</strong>"}</li>`).join("")}</ul></div>
         <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topic}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
       </div>
       <details class="pack-teacher-progress"><summary>各课进度与测验成绩</summary>
         ${table(["课程","进度","课前测","练习／模拟","作业",...(studyCloudConfig.expandedSyncEnabled?["新版目标","讲义自检／应用题"]:[])],courseProgress)}</details>
-      ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary><ul class="teacher-list">${recent.map(attempt=>`<li><span>${quizzes[attempt.key].name} · ${studyDateText(attempt.submittedAt)}</span><strong>${attempt.score} / ${quizzes[attempt.key].questions.length}</strong></li>`).join("")}</ul></details>` : ""}
+      ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary>
+        ${recent.slice(0,8).map(({attempt,group,day})=>teacherAttemptDetails(group,attempt,`第 ${day} 天 · ${group.name} · ${studyDateText(attempt.submittedAt)}`)).join("")}
+      </details>` : ""}
     </section>`;
   }
   return `${heading}${nav}<div class="teacher-toolbar"><button class="button secondary small" id="sync-now" type="button">刷新进度</button><span data-account-status></span></div>${allStudents.map(studentCard).join("")}`;
+}
+
+function teacherAttemptDetails(group, attempt, title = "") {
+  const option = (question, index) => {
+    const choice = question.options[index];
+    if (!Number.isInteger(index) || !choice) return "未作答";
+    const [en,zh] = choice;
+    return `${letter(index)}. <span lang="en">${escapeAccountText(en)}</span>${zh && zh!==en ? `<small lang="zh-CN">${escapeAccountText(zh)}</small>` : ""}`;
+  };
+  return `<details class="teacher-attempt">
+    <summary>${title ? `${escapeAccountText(title)} · ` : ""}${attempt.score} / ${group.questions.length} · 逐题明细</summary>
+    <p class="muted">提交时间 ${escapeAccountText(studyDateText(attempt.submittedAt))}</p>
+    <ol class="teacher-attempt-questions">${group.questions.map((question,index)=>{
+      const selected = attempt.answers[index];
+      const answered = Number.isInteger(selected) && Boolean(question.options[selected]);
+      const outcome = !answered ? "未作答" : selected===question.answer ? "答对" : "答错";
+      return `<li><div class="teacher-attempt-stem"><strong>${outcome}</strong>
+        <span lang="en">${escapeAccountText(question.en)}</span><small lang="zh-CN">${escapeAccountText(question.zh)}</small></div>
+        ${questionMaterial(question)}
+        <p><b>学生作答</b> ${option(question,selected)}</p>
+        <p><b>正确答案</b> ${option(question,question.answer)}</p></li>`;
+    }).join("")}</ol>
+  </details>`;
 }
 
 function setupAccountControls(sync) {

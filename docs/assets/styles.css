@@ -659,3 +659,10 @@ details p { color: var(--ink); margin-top: 5px; }
 .expanded-best-output td { background:#e7f3e8; font-weight:700; }
 
 .homework-figure { display:block; max-width:100%; width:320px; height:auto; margin:12px auto; }
+
+.teacher-attempt { min-width: 0; margin: 4px 0; white-space: normal; }
+.teacher-attempt summary { color: var(--purple); cursor: pointer; font-weight: 700; }
+.teacher-attempt-questions { min-width: min(220px, 65vw); margin: 10px 0; padding-inline-start: 1.4em; }
+.teacher-attempt-questions li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.teacher-attempt-questions p { margin: 6px 0; }
+.teacher-attempt-questions small, .teacher-attempt-stem > span { display: block; }
