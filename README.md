@@ -14,4 +14,6 @@ IEO Junior-HL 22 天备考课程。网站提供双语讲义、课前测、练习
 
 修改讲义或题目后，可在装有 Playwright 和 Chromium 的环境中运行 `node scripts/export-pdf.cjs` 重新生成每课的讲义与答案 PDF。可以追加课号，例如 `node scripts/export-pdf.cjs 9 20`。
 
+第 1–21 天的讲义正文和插图来自 `materials/source-handouts/`；第 22 天保留网站原有内容。修改源文件后，使用可用的 `marked` Node 模块运行 `node scripts/import-source-handouts.cjs` 重新生成网页内容（也可通过 `MARKED_MODULE` 指定模块路径），再重新导出 PDF。源讲义的自学检测答案显示在教师端；网站原有的测验及其答案 PDF 是额外练习。源文件位于公开仓库，不应视为保密内容。
+
 数据库迁移位于 `supabase/migrations/`。前端的 `docs/assets/study-config.js` 包含 Supabase 项目地址和可公开的 publishable key。运行 `node --test scripts/*.test.cjs` 可检查题库、进度合并和课程权限判断。

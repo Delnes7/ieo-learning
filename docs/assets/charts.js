@@ -164,7 +164,7 @@ function setupLessonCharts() {
     const type = !price ? "价格未变，公式无法计算 PED。" :
       ped > 0 ? "价格和需求量同向变动，请检查是否符合其他条件不变的假设。" :
       size === 0 ? "完全无弹性" : Math.abs(size-1)<1e-10 ? "单位弹性" : size < 1 ? "缺乏弹性" : "富有弹性";
-    document.getElementById("calc-results").innerHTML = result("价格变化",percent(price*100)) + result("需求量变化",percent(quantity*100)) + result("PED",price ? formatNumber(ped) : "未定义") + `<p>${type}</p>`;
+    document.getElementById("calc-results").innerHTML = result("价格变化",percent(price*100)) + result("需求量变化",percent(quantity*100)) + result("PED",price ? formatNumber(ped) : "未定义") + result("原总收益",money(p0*q0)) + result("新总收益",money(p1*q1)) + `<p>${type}</p>`;
   }
   inputs.forEach(input => input.addEventListener("input",updateCalculator));
   document.getElementById("calc-reset").addEventListener("click", () => {

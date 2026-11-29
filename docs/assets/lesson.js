@@ -100,24 +100,12 @@ function condensedChapterNotes(selected = []) {
   return goals + intro + calculation + types + factors + revenue + applications + terms;
 }
 
-function chapterNotes(selected = []) {
-  const original = document.createElement("div");
-  original.innerHTML = originalPedSections.map(({id,html}) =>
-    `<section class="lesson-section original-lesson" id="${id}">${html}</section>`).join("");
-
+function chapterNotes(selected = [], {teacher = false} = {}) {
   const interactive = document.createElement("div");
   interactive.innerHTML = condensedChapterNotes(selected);
   const take = selector => interactive.querySelector(selector);
-  original.querySelector('[data-original-tool="calculator"]').replaceWith(take("#calculator"));
-  original.querySelector('[data-original-tool="revenue"]').replaceWith(take("#revenue-tool"));
-  const types = original.querySelector("#types");
-  types.append(take("#demand-tool"),take(".print-figures"),take(".slope-explanation"));
-  const revenue = original.querySelector("#revenue");
-  revenue.append(take(".revenue-print"));
   const goals = take("#goals");
-  const glossary = document.createElement("div");
-  glossary.id = "vocabulary";
-  glossary.innerHTML = `<h3>Key Vocabulary 核心词汇</h3>${table(["English","中文"],vocabulary)}`;
-  goals.insertBefore(glossary,goals.querySelector(".resources"));
-  return goals.outerHTML + original.innerHTML;
+  const tools = ["#calculator", "#demand-tool", ".print-figures", ".slope-explanation", "#revenue-tool", ".revenue-print"].map(selector=>take(selector).outerHTML).join("");
+  return `<details class="lesson-section progress-details"><summary>学习进度记录</summary>${goals.outerHTML}</details>` +
+    sourceNotes(1,{teacher}) + `<section class="lesson-section source-tools"><h2>动手实验</h2>${tools}</section>`;
 }

@@ -2,9 +2,8 @@ const letter = i => "ABCD"[i];
 
 function lessonHeader() {
   return `<header class="lesson-header">
-    <div class="lesson-meta"><span class="tag green">自学</span><span>第 1 天 · Chapter 8（上）</span><span>60–80 分钟（不含课前测）</span></div>
-    <h1>需求价格弹性</h1><p class="lesson-english" lang="en">Price Elasticity of Demand <span>(PED)</span></p>
-    <p class="prerequisites">前置知识 · Demand Curve（需求曲线）、Law of Demand（需求定律）、Ceteris Paribus（其他条件不变）</p>
+    <div class="lesson-meta"><span class="tag green">自学</span><span>第 1 天</span><span>${sourceHandouts[1].meta}</span></div>
+    <h1>${sourceHandouts[1].zh}</h1><p class="lesson-english" lang="en">${sourceHandouts[1].en}</p>
   </header>`;
 }
 

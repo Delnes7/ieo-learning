@@ -114,7 +114,7 @@ async function downloadLessonPdf(button) {
   try {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
-    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=20261129-visual`);
+    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=20261129-source`);
     if (!response.ok) throw new Error("Download unavailable");
     const blob = await response.blob();
     if (syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) return;
@@ -213,9 +213,9 @@ function schedule() {
 function lesson() {
   return `${lessonHeader()}
     <div class="lesson-actions actions">${pdfButton("lesson-01-ped.pdf","primary")}${pdfButton("lesson-01-answers.pdf")}<a class="button secondary" href="#print" target="_blank" rel="noopener">打开打印版</a></div><p id="pdf-feedback" class="account-feedback" role="status"></p>
-    <div class="lesson-grid"><aside class="lesson-toc"><nav aria-label="讲义目录"><h2>本课目录</h2>${lessonSections.map(([id,zh])=>`<a href="#lesson/${id}">${zh}</a>`).join("")}
+    <div class="lesson-grid"><aside class="lesson-toc"><nav aria-label="讲义目录"><h2>本课目录</h2>${sourceToc(1).map(([id,zh])=>`<a href="#lesson/${id}">${zh}</a>`).join("")}
       <hr><a href="#quiz/warmup">课前复习</a><a href="#quiz/practice">自学练习</a><a href="#quiz/homework">课后作业</a></nav><p id="goal-summary">${state.goals.length} / 7 项学习目标已掌握</p></aside>
-    <article class="lesson-content">${chapterNotes(state.goals)}
+    <article class="lesson-content">${chapterNotes(state.goals,{teacher:syncInfo.isTeacher})}
       <section class="lesson-section" id="next"><header class="section-title"><h2>独立练习</h2><p lang="en">Review and practice</p></header>
         <div class="actions"><a class="button secondary" href="#quiz/warmup">课前复习</a><a class="button primary" href="#quiz/practice">自学练习</a><a class="button secondary" href="#quiz/homework">课后作业</a></div>
         <div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${state.completed}">${state.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div>
@@ -453,7 +453,7 @@ function renderPack(id,panel) {
     return;
   }
   const guide = syncInfo.isTeacher || calendar[id-1][2]!=="辅导";
-  const sections = [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
+  const sections = sourceHandouts[id] ? [...sourceToc(id),...(packTools[id]?[["experiment",packTools[id].title]]:[])] : [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
     ["introduction","从生活出发"],["visual-guide","先看懂，再做题"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
     ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
   content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">

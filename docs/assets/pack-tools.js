@@ -10,12 +10,12 @@ function marketModel(wedge = 0,shift = 0) {
 }
 
 const packTools = {
-  2: {title:"YED / XED 计算器",intro:"以同一需求量变化做两个独立的假设实验。分母为零时对应比率无定义。",
-    fields:[["需求量变化 %",-50,50,1,6],["收入变化 %",-30,30,1,10],["相关品价格变化 %",-30,30,1,12]],
-    calculate:([q,i,p])=>[["需求收入弹性 YED",ratio(q,i)],["需求交叉弹性 XED",ratio(q,p)]]},
-  3: {title:"市场均衡实验",intro:"移动需求截距，观察均衡点。模型需求 P = 50 + 移动量 − 0.5Q，供给 P = 10 + 0.5Q。",
-    fields:[["需求截距变化",-15,15,1,0],["供给量变化 %",0,60,1,20],["价格变化 %",0,40,1,10]],chart:"equilibrium",
-    calculate:([a,s,p])=>{const m=marketModel(0,a);return [["均衡价",toolMoney(m.price)],["均衡量",toolMoney(m.quantity)],["PES",ratio(s,p)]];}},
+  2: {title:"YED / XED 计算器",intro:"选择不同分母，比较三种弹性；保留变化率的正负号。分母为零时对应比率无定义。",
+    fields:[["需求量变化 %",-50,50,1,6],["收入变化 %",-30,30,1,10],["相关品价格变化 %",-30,30,1,12],["本商品价格变化 %",-30,30,1,-10]],
+    calculate:([q,i,p,own])=>[["需求价格弹性 PED",ratio(q,own)],["需求收入弹性 YED",ratio(q,i)],["需求交叉弹性 XED",ratio(q,p)]]},
+  3: {title:"市场均衡实验",intro:"模型 Qd = 100 − 2P + d，Qs = 20 + 2P + s。分别调整需求、供给和市场价格，比较均衡与短缺或过剩。",
+    fields:[["需求变动 d",-10,10,1,0],["供给变动 s",-10,10,1,0],["市场价格 P",10,35,1,15]],chart:"source-equilibrium",
+    calculate:([d,s,p])=>{const equilibriumPrice=(80+d-s)/4, equilibriumQuantity=100-2*equilibriumPrice+d, qd=100-2*p+d,qs=20+2*p+s,gap=qd-qs;return [["均衡价格",toolMoney(equilibriumPrice)],["均衡数量",toolMoney(equilibriumQuantity)],["市场需求量",toolMoney(qd)],["市场供给量",toolMoney(qs)],["市场状态",gap>0?`短缺 ${toolMoney(gap)}`:gap<0?`过剩 ${toolMoney(-gap)}`:"恰好均衡"]];}},
   4: {title:"剩余面积",intro:"需求 P = 50 + 移动量 − 0.5Q，供给 P = 10 + 0.5Q。比较两块三角形面积。",
     fields:[["需求截距变化",-12,12,1,0]],chart:"surplus",
     calculate:([a])=>{const m=marketModel(0,a),cs=.5*m.quantity*(m.demand(0)-m.price),ps=.5*m.quantity*(m.price-m.supply(0));return [["消费者剩余",toolMoney(cs)],["生产者剩余",toolMoney(ps)],["总剩余",toolMoney(cs+ps)]];}},
@@ -70,6 +70,24 @@ function packToolMarkup(id) {
 }
 
 function packToolGraph(canvas,kind,[first,second]) {
+  if (kind === "source-equilibrium") {
+    const graph = plot(canvas,{xLabel:"Q"});
+    const {line,label,dot} = graph;
+    const [d,s,p] = Array.from(document.querySelectorAll('[id^="pack-parameter-"]')).map(input=>Number(input.value));
+    const qd = 100 - 2*p + d, qs = 20 + 2*p + s;
+    const pe = (80+d-s)/4, qe = 100-2*pe+d;
+    const pt = (q,price)=>[q/130,price/60];
+    line([pt(0,(100+d)/2),pt(100+d,0)],"#623fa3",3);
+    line([pt(20+s,0),pt(130,(110-s)/2)],"#26785e",3);
+    label(...pt(92+d,8),"D","#623fa3");
+    label(...pt(115,50-s/2),"S","#26785e");
+    line([pt(0,pe),pt(qe,pe),pt(qe,0)],"#9b92a6",1.2,[4,4]);
+    dot(...pt(qe,pe));
+    line([pt(0,p),pt(Math.max(qd,qs),p)],"#b7564a",1.5,[5,4]);
+    dot(...pt(qd,p),"#623fa3");
+    dot(...pt(qs,p),"#26785e");
+    return;
+  }
   const graph = plot(canvas,{xLabel:kind==="macro"?"Y":"Q"});
   const {line,ctx,x,y,label,dot} = graph;
   const blue = "#623fa3", green = "#26785e", red = "#b7564a";

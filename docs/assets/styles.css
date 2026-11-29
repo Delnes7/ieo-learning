@@ -555,3 +555,28 @@ details p { color: var(--ink); margin-top: 5px; }
   .pack-keypoint { margin:5pt 0; padding:5pt 7pt; break-inside:avoid; }
   .pack-keypoint .pack-english { margin-top:3pt; font-size:9pt; }
 }
+
+/* Imported handouts: preserve the source's ordering, figures and quick checks. */
+.source-handout h2 { font-size: 1.35rem; margin: 0 0 16px; }
+.source-handout p, .source-handout li { line-height: 1.9; }
+.source-handout p { margin: 12px 0; }
+.source-handout li { margin: 7px 0; }
+.source-figure { margin: 20px auto; max-width: 620px; }
+.source-figure svg { display: block; width: 100%; height: auto; }
+.source-figure figcaption { margin-top: 8px; font-size: .9rem; line-height: 1.65; color: #625a6d; }
+.inline-frac { display:inline-flex; vertical-align:middle; flex-direction:column; text-align:center; line-height:1.25; margin:0 .2em; font-size:.9em; }
+.inline-frac > span:first-child { border-bottom:1px solid currentColor; padding:0 .2em .08em; }
+.inline-frac > span:last-child { padding:.08em .2em 0; }
+.progress-details > summary, .teacher-source-answer summary { cursor:pointer; font-weight:700; color:#563a8b; }
+.progress-details > .lesson-section { margin: 12px 0 0; padding: 0; border: 0; box-shadow: none; }
+.teacher-source-answer { border-left:4px solid #8569b0; }
+.source-tools > .interactive { margin: 16px 0; }
+@media print {
+  .source-handout h2 { font-size:13pt; margin:0 0 5pt; }
+  .source-handout p, .source-handout li { line-height:1.5; }
+  .source-handout p { margin: 5pt 0; }
+  .source-handout li { margin:3pt 0; }
+  .source-figure { max-width:300pt; margin:8pt auto; break-inside:avoid; }
+  .source-figure figcaption { font-size:8pt; }
+  .progress-details, .teacher-source-answer { display:none; }
+}

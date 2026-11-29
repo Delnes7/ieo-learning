@@ -12,7 +12,7 @@ function packFile(id,name) {
 function packHeader(id) {
   const [zh,en,mode] = calendar[id-1];
   return `<header class="lesson-header">
-    <div class="lesson-meta"><span class="tag green">${mode}</span><span>第 ${id} 天</span><span>${dateFor(id)}</span></div>
+    <div class="lesson-meta"><span class="tag green">${mode}</span><span>第 ${id} 天</span><span>${sourceHandouts[id]?.meta || dateFor(id)}</span></div>
     <h1>${zh}</h1><p class="lesson-english" lang="en">${en}</p></header>`;
 }
 function packAgenda(id) {
@@ -40,6 +40,9 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
   const {goals,terms,sections} = lessonPacks[id];
   const mode = calendar[id-1][2];
   const video = videoAssignments[id];
+  if (sourceHandouts[id]) return `<details class="lesson-section progress-details"><summary>学习进度记录</summary>${section("goals","Learning objectives","学习目标",`
+    <ul class="objectives">${goals.map(([en,zh],index)=>`<li><label><input type="checkbox" name="goal" value="${index}" ${progress.goals.includes(index)?"checked":""}><span><strong>${zh}</strong><small lang="en">${en}</small></span></label></li>`).join("")}</ul>`)}</details>` +
+    sourceNotes(id,{teacher}) + (teacher || mode!=="辅导" ? packAgenda(id) : "") + packToolMarkup(id) + (printing ? "" : `<section class="lesson-section"><div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${progress.completed}">${progress.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div></section>`);
   return `${section("goals","Learning objectives","学习目标",`
     <ul class="objectives">${goals.map(([en,zh],index)=>`<li><label>
       <input type="checkbox" name="goal" value="${index}" ${progress.goals.includes(index)?"checked":""}>
