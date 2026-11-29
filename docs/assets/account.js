@@ -172,12 +172,6 @@ function teacherPage(info,{materials = false} = {}) {
 }
 
 function teacherAttemptDetails(group, attempt, title = "") {
-  const option = (question, index) => {
-    const choice = question.options[index];
-    if (!Number.isInteger(index) || !choice) return "未作答";
-    const [en,zh] = choice;
-    return `${letter(index)}. <span lang="en">${escapeAccountText(en)}</span>${zh && zh!==en ? `<small lang="zh-CN">${escapeAccountText(zh)}</small>` : ""}`;
-  };
   return `<details class="teacher-attempt">
     <summary>${title ? `${escapeAccountText(title)} · ` : ""}${attempt.score} / ${group.questions.length} · 逐题明细</summary>
     <p class="muted">提交时间 ${escapeAccountText(studyDateText(attempt.submittedAt))}</p>
@@ -188,8 +182,8 @@ function teacherAttemptDetails(group, attempt, title = "") {
       return `<li><div class="teacher-attempt-stem"><strong>${outcome}</strong>
         <span lang="en">${escapeAccountText(question.en)}</span><small lang="zh-CN">${escapeAccountText(question.zh)}</small></div>
         ${questionMaterial(question)}
-        <p><b>学生作答</b> ${option(question,selected)}</p>
-        <p><b>正确答案</b> ${option(question,question.answer)}</p></li>`;
+        <p><b>学生作答</b> ${answered ? letter(selected) : "未作答"}</p>
+        <p><b>正确答案</b> ${letter(question.answer)}</p></li>`;
     }).join("")}</ol>
   </details>`;
 }
