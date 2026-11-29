@@ -462,3 +462,14 @@ details p { color: var(--ink); margin-top: 5px; }
 }
 .teacher-access ul { max-height: 315px; overflow-y: auto; }
 .pack-teacher-progress table td:not(:first-child), .pack-teacher-progress table th:not(:first-child) { white-space: nowrap; }
+.beginner-intro { font-size: 1.06rem; font-weight: 650; color: var(--ink); margin-bottom: 10px; }
+.beginner-steps { padding-left: 1.5rem; }
+.beginner-steps li { padding-left: .25rem; margin: 8px 0; }
+.beginner-check { margin-top: 14px; padding: 12px 14px; background: #edf5df; border-radius: 10px; }
+.beginner-check summary { color: #36562b; font-weight: 750; }
+.beginner-check p { margin-top: 8px; }
+@media print {
+  .beginner-check { display: none; }
+  .beginner-steps li { margin: 3pt 0; }
+  .beginner-intro { font-size: 10.3pt; }
+}

@@ -24,6 +24,18 @@ function packAgenda(id) {
     <ol class="pack-steps">${teacher.map(pair=>`<li>${parallel(...pair)}</li>`).join("")}</ol>`);
 }
 
+function beginnerGuide(id) {
+  const guide = beginnerGuides[id];
+  return section("introduction","Getting started","从生活出发",`
+    <p class="beginner-intro">${guide.intro}</p>
+    <p>${guide.foundation}</p>
+    <h3>一步一步想 <small lang="en">Step by step</small></h3>
+    <ol class="beginner-steps">${guide.steps.map(step=>`<li>${step}</li>`).join("")}</ol>
+    <details class="beginner-check"><summary>停下来想一想</summary>
+      <p>${guide.check}</p><p><strong>参考思路</strong> ${guide.answer}</p></details>
+    <div class="print-only print-task"><strong>停下来想一想</strong><p>${guide.check}</p></div>`);
+}
+
 function packNotes(id,progress,{teacher = false,printing = false} = {}) {
   const {goals,terms,sections} = lessonPacks[id];
   const mode = calendar[id-1][2];
@@ -34,6 +46,7 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
       <span><strong>${zh}</strong><small lang="en">${en}</small></span></label></li>`).join("")}</ul>
     ${video && mode==="辅导" ? `<p class="muted"><a href="${video[1]}" target="_blank" rel="noopener">${video[0]}</a></p>` : ""}`)}
     ${teacher || mode!=="辅导" ? packAgenda(id) : ""}
+    ${beginnerGuide(id)}
     ${sections.map(({title,body},i)=>section(`part-${i+1}`,title[0],title[1],body.map(pair=>parallel(...pair)).join(""))).join("")}
     ${packToolMarkup(id)}
     ${section("vocabulary","Key terms","核心词汇",table(["English","中文"],terms))}
@@ -44,7 +57,7 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
 
 function packPrintLayout(id,answers = false) {
   const groups = packAssessments(id);
-  if (answers) return packHeader(id) + `<h2>答案与解析 <small lang="en">Answer key</small></h2>` +
+  if (answers) return packHeader(id) + `<h2>答案与解析 <small lang="en">Answer key</small></h2><section class="answer-sheet"><h3>引入思考题</h3><p>${beginnerGuides[id].answer}</p></section>` +
     Object.values(groups).map(group => `<section class="answer-sheet"><h3>${group.name} <small lang="en">${group.en}</small></h3>
       <ol>${group.questions.map(q=>`<li><strong>${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}<p>${q.explanation || q.options[q.answer][2]}</p></li>`).join("")}</ol></section>`).join("");
   return packHeader(id) + packNotes(id,{goals:[]},{printing:true}) + Object.values(groups).map(group=>

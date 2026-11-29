@@ -454,7 +454,7 @@ function renderPack(id,panel) {
   }
   const guide = syncInfo.isTeacher || calendar[id-1][2]!=="辅导";
   const sections = [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
-    ...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
+    ["introduction","从生活出发"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
     ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
   content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">
     ${Object.entries(groups).map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}
