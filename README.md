@@ -20,4 +20,4 @@ IEO Junior-HL 22 天备考课程。网站提供双语讲义、课前测、练习
 
 数据库迁移位于 `supabase/migrations/`。前端的 `docs/assets/study-config.js` 包含 Supabase 项目地址和可公开的 publishable key。运行 `node --test scripts/*.test.cjs` 可检查题库、进度合并和课程权限判断。
 
-新版目标和讲义应用题在本地预览阶段保存在当前设备。启用云端同步需要先部署新版记录迁移，再设定 `expandedSyncEnabled`。旧版目标、练习和完成状态沿用原有同步。
+学生登录后提交的作业、练习、第一课讲义自检及后续讲义应用题都使用同一套同步记录。开放式自评的输入不属于提交。生产部署需先应用相应数据库迁移，再启用对应版本的前端。

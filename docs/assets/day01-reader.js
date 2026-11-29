@@ -23,7 +23,12 @@ function day01Anchor(anchor) {
   return previousSections[current.title.split(/\s/)[0]] || anchor;
 }
 
-function mountDay01Handout(container) {
+Object.defineProperty(quizzes, 'day01_handout_check', {value:{
+  name:'讲义自学检测',en:'Handout quick check',time:'',intro:'',questions:
+    day01HandoutQuestions.map(([en,zh,options,answer,explanation])=>({en,zh,options,answer,explanation}))
+}});
+
+function mountDay01Handout(container, onSubmit) {
   const reader = container.querySelector('[data-day01-handout]');
   if (!reader || reader.shadowRoot) return;
   const root = reader.attachShadow({mode:'open'});
@@ -37,6 +42,10 @@ function mountDay01Handout(container) {
   page.innerHTML = day01Markup;
   root.append(base,theme,page);
   initializeDay01Handout(root);
+  if (onSubmit) root.getElementById('grade').addEventListener('click',()=>{
+    const choices = day01HandoutQuestions.map((_,index)=>root.querySelector(`input[name="q${index}"]:checked`));
+    if (choices.every(Boolean)) onSubmit(choices.map(choice=>Number(choice.value)));
+  });
   root.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
     const target = link && root.getElementById(link.hash.slice(1));

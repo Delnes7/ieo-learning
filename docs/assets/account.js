@@ -133,7 +133,7 @@ function teacherPage(info,{materials = false} = {}) {
       const status = progress.completed ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
       const score = key => progress.attempts[key] ? `${progress.attempts[key].score} / ${groups[key].questions.length}` : "未提交";
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
-        ? [`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score('expanded_application')]
+        ? [id===1?"—":`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
       return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score(id===1?"homework_ped":"homework"),...expanded];
     });
@@ -157,7 +157,7 @@ function teacherPage(info,{materials = false} = {}) {
         <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topic}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
       </div>
       <details class="pack-teacher-progress"><summary>各课进度与测验成绩</summary>
-        ${table(["课程","进度","课前测","练习／模拟","作业",...(studyCloudConfig.expandedSyncEnabled?["新版目标","讲义应用题"]:[])],courseProgress)}</details>
+        ${table(["课程","进度","课前测","练习／模拟","作业",...(studyCloudConfig.expandedSyncEnabled?["新版目标","讲义自检／应用题"]:[])],courseProgress)}</details>
       ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary><ul class="teacher-list">${recent.map(attempt=>`<li><span>${quizzes[attempt.key].name} · ${studyDateText(attempt.submittedAt)}</span><strong>${attempt.score} / ${quizzes[attempt.key].questions.length}</strong></li>`).join("")}</ul></details>` : ""}
     </section>`;
   }

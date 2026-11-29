@@ -235,7 +235,7 @@ function explanation(q,selected) {
 
 const dayOneQuiz = {
   groups:quizzes,state:() => state,notes:"#lesson",review:"#review",
-  quizHref:key => `#quiz/${key==="homework"?"homework-old":key}`,save,record:(key,answers) => sync.record("attempt",key,answers)
+  quizHref:key => key==="day01_handout_check" ? "#lesson/quiz" : `#quiz/${key==="homework"?"homework-old":key}`,save,record:(key,answers) => sync.record("attempt",key,answers)
 };
 
 function quiz(key,scope = dayOneQuiz) {
@@ -400,13 +400,13 @@ function errorBank(scope = dayOneQuiz) {
   const id = scope === dayOneQuiz ? 1 : packSession?.id;
   const local = expandedHandouts[id] ? readExpandedLocal(id,syncInfo.user?.id) : null;
   const application = expandedHandouts[id]?.quiz;
-  const localWrong = local?.application && application && local.application !== application.answer && !scope.state().errors['expanded_application-0'];
+  const localWrong = local?.application && application && local.application !== application.answer && !scope.state().attempts.expanded_application;
   const localCard = localWrong ? `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">讲义应用题 · 本设备</span><a href="${scope.notes}">返回讲义重做</a></div><h2><span lang="en">${application.question_en}</span><span>${application.question_zh}</span></h2><details><summary>查看答案与解析</summary><p>正确答案 ${application.answer} · ${application.feedback}</p></details></article>` : '';
   return `${introHeading("错题本","ERROR BANK","做错的题会自动收录。重做该组练习并答对后，题目会移出错题本。")}
     <div class="quiz-shell">${localCard}${list.length ? list.map(({key,index,selected})=>{
       const group = scope.groups[key];
       const q = group.questions[index];
-      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}/question-${index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2>${questionMaterial(q)}<details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
+      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}${key==="day01_handout_check"?"":"/question-"+index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2>${questionMaterial(q)}<details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
     }).join("") : localCard ? '' : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="${scope.quizHref("practice")}">开始练习</a></div>`}</div>`;
 }
 
@@ -543,7 +543,7 @@ function render(force = false, scroll = true) {
     } else if (view==="schedule") content.innerHTML = schedule();
     else if (view==="lesson") {
       content.innerHTML = lesson();
-      mountDay01Handout(content);
+      mountDay01Handout(content, answers=>sync.record("attempt","day01_handout_check",answers,1));
       content.querySelector(".objectives")?.addEventListener("change",event => {
         const input = event.target;
         if (input.name !== "goal") return;
