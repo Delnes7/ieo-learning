@@ -12,6 +12,10 @@
   <script src="assets/course.js" defer></script>
   <script src="assets/lesson.js" defer></script>
   <script src="assets/charts.js" defer></script>
+  <script src="assets/study-config.js" defer></script>
+  <script src="assets/vendor/supabase-2.119.2.js" defer></script>
+  <script src="assets/study-sync.js" defer></script>
+  <script src="assets/account.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -25,10 +29,14 @@
         <a href="#lesson" data-nav="lesson">互动讲义</a>
         <a href="#review" data-nav="review">错题本</a>
       </nav>
+      <nav class="account-nav" aria-label="学习账号">
+        <a href="#teacher" data-nav="teacher" id="teacher-link" hidden>教师端</a>
+        <a href="#account" data-nav="account" id="account-link">登录</a>
+      </nav>
     </div>
   </header>
   <main id="content" class="shell" tabindex="-1"></main>
-  <footer class="site-footer"><span>IEO Learning Hub</span><span>学习进度保存在当前浏览器</span></footer>
+  <footer class="site-footer"><span>IEO Learning Hub</span><span id="study-sync-status">访客进度只保存在本机</span></footer>
   <noscript>请启用 JavaScript 以使用互动讲义。<a href="pdf/lesson-01-ped.pdf">下载 Lesson 01 PDF</a></noscript>
 </body>
 </html>

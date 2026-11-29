@@ -1,0 +1,158 @@
+const topicNames = {
+  meaning:"概念与定义", calculation:"PED 计算", determinants:"影响需求弹性的因素",
+  graph:"需求曲线与弹性类型", revenue:"总收益", taxation:"税收应用", prerequisites:"前置知识"
+};
+const quizTopics = {
+  warmup:["prerequisites","prerequisites","prerequisites"],
+  practice:["meaning","calculation","determinants","calculation","revenue","determinants"],
+  homework:["calculation","calculation","graph","determinants","graph","revenue","revenue","taxation","prerequisites","prerequisites"]
+};
+
+function escapeAccountText(value) {
+  return String(value).replace(/[&<>"']/g,character => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[character]);
+}
+const studyDate = new Intl.DateTimeFormat("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const studentAliasDomain = "ieo-learning.example";
+
+function studyDateText(value) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? studyDate.format(date) : "时间未记录";
+}
+
+function accountEmail(login) {
+  const identifier = login.trim();
+  return identifier.includes("@") ? identifier : `${identifier.toLowerCase()}@${studentAliasDomain}`;
+}
+
+
+function syncDescription(info) {
+  if (info.status === "unavailable") return location.protocol === "file:" ? "离线文件 · 进度只保存在本机" : "云端登录暂不可用";
+  if (!info.user) return info.status === "loading" ? "正在检查登录状态…" : "访客进度只保存在本机";
+  if (!info.usableStorage && info.queued) return "浏览器无法保存待同步记录，请保持本页打开";
+  if (info.status === "offline") return info.queued ? `离线 · ${info.queued} 条待同步` : "离线";
+  if (info.status === "syncing" || info.status === "loading") return "正在同步…";
+  if (info.status === "error") return info.queued ? `同步失败 · 已保留 ${info.queued} 条待同步记录` : "同步暂未成功，可重试";
+  if (!info.isStudent && !info.isTeacher) return "账号已登录 · 等待开通学习关系";
+  return info.queued ? `还有 ${info.queued} 条待同步记录` :
+    info.lastSync ? `最近同步 ${studyDateText(info.lastSync)}` : "等待首次同步";
+}
+
+function accountPage(info) {
+  const description = info.isTeacher ? "打开教师端，查看与你绑定的学生记录。" : info.user ?
+    "在其他设备登录同一学生账号即可继续学习。" : "登录后，学习目标、已提交的练习和课程完成状态会跨设备同步。";
+  const heading = introHeading("学习账号","YOUR ACCOUNT",description);
+  if (info.user) {
+    const email = info.user.email || "";
+    const name = escapeAccountText(email.endsWith("@" + studentAliasDomain) ? email.split("@")[0] : email || "已登录");
+    return `${heading}<section class="account-card"><h2>${name}</h2>
+      <p>${info.isTeacher ? "教师账号" : info.isStudent ? "学生账号" : "等待开通学习关系"}</p>
+      <p class="account-status" data-account-status></p>
+      <div class="actions">${info.isTeacher ? '<a class="button primary" href="#teacher">打开教师端</a>' : '<a class="button primary" href="#home">返回学习台</a>'}
+        <button class="button secondary" id="sync-now" type="button">立即同步</button><button class="button secondary" id="sign-out" type="button">退出登录</button></div>
+      <p id="account-feedback" role="status" class="account-feedback"></p>
+      <details class="account-password"><summary>修改密码</summary>
+        <form id="change-password" class="sign-in-form">
+          <label>新密码<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+          <button class="button secondary" type="submit">保存新密码</button>
+        </form>
+        <p id="password-feedback" class="account-feedback" role="status"></p>
+      </details></section>`;
+  }
+  const unavailable = info.status === "unavailable" || info.status === "loading";
+  return `${heading}<section class="account-card">
+    <form id="sign-in" class="sign-in-form">
+      <label>邮箱或学生用户名<input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required ${unavailable ? "disabled" : ""}></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" required ${unavailable ? "disabled" : ""}></label>
+      <button class="button primary" type="submit" ${unavailable ? "disabled" : ""}>登录</button>
+    </form>
+    <p class="account-status" data-account-status></p><p id="account-feedback" class="account-feedback" role="status"></p></section>`;
+}
+
+function teacherPage(info) {
+  const heading = introHeading("教师端","STUDENT PROGRESS",info.isTeacher ? "查看学生已同步的学习目标、作业和错题。" : "");
+  if (!info.isTeacher) {
+    return `${heading}<section class="account-card"><p>${info.user ? "该账号尚未绑定学生。" : "请用教师账号登录。"} </p><a class="button secondary" href="#account">学习账号</a></section>`;
+  }
+  const allStudents = info.links.filter(link => link.teacher_id === info.user.id);
+  function studentCard(link) {
+    const events = info.events.filter(event => event.student_id === link.student_id);
+    const {state:progress,submissions} = studyFromEvents(events,quizzes);
+    const last = events.filter(event=>event.recorded_at).reduce((latest,event) =>
+      Math.max(latest,Date.parse(event.recorded_at)),0);
+    const byTopic = new Map();
+    for (const {key,index} of Object.values(progress.errors)) {
+      const topic = quizTopics[key]?.[index];
+      if (topic) byTopic.set(topic,(byTopic.get(topic) ?? 0)+1);
+    }
+    const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
+    const recent = submissions.slice(-8).reverse();
+    return `<section class="teacher-card">
+      <div class="student-heading"><div><h2>${escapeAccountText(link.student_label)}</h2><p>${last ? `最近活动 ${studyDateText(last)}` : "还没有学习记录"}</p></div><span class="tag lilac">第 1 课</span></div>
+      <div class="teacher-stats">
+        <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>
+        <div><span>已掌握目标</span><strong>${progress.goals.length} / ${objectives.length}</strong></div>
+        <div><span>待复习错题</span><strong>${Object.keys(progress.errors).length} 道</strong></div>
+      </div>
+      <div class="teacher-grid">
+        <div><h3>最新成绩</h3><ul class="teacher-list">${Object.entries(quizzes).map(([key,group]) => `<li><span>${group.name}</span><strong>${progress.attempts[key] ? `${progress.attempts[key].score} / ${group.questions.length}` : "未提交"}</strong></li>`).join("")}</ul></div>
+        <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topicNames[topic]}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
+      </div>
+      ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary><ul class="teacher-list">${recent.map(attempt=>`<li><span>${quizzes[attempt.key].name} · ${studyDateText(attempt.submittedAt)}</span><strong>${attempt.score} / ${quizzes[attempt.key].questions.length}</strong></li>`).join("")}</ul></details>` : ""}
+    </section>`;
+  }
+  return `${heading}<div class="teacher-toolbar"><button class="button secondary small" id="sync-now" type="button">刷新进度</button><span data-account-status></span></div>${allStudents.map(studentCard).join("")}`;
+}
+
+function setupAccountControls(sync) {
+  const feedback = document.getElementById("account-feedback");
+  const form = document.getElementById("sign-in");
+  if (form) form.addEventListener("submit",async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const fields = new FormData(form);
+    button.disabled = true;
+    feedback.textContent = "正在登录…";
+    try {
+      const {error} = await sync.signIn(accountEmail(String(fields.get("login"))),String(fields.get("password")));
+      if (error) {
+        feedback.textContent = error.status === 400 ? "登录失败。请核对账号和密码。" : "暂时无法登录，请检查网络后重试。";
+      } else form.reset();
+    } catch {
+      feedback.textContent = "暂时无法登录，请检查网络后重试。";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.getElementById("sign-out")?.addEventListener("click",async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const {error} = await sync.signOut();
+      if (error) feedback.textContent = "暂时无法退出，请稍后重试。";
+    } catch {
+      feedback.textContent = "暂时无法退出，请稍后重试。";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  const passwordForm = document.getElementById("change-password");
+  passwordForm?.addEventListener("submit",async event => {
+    event.preventDefault();
+    const button = passwordForm.querySelector("button");
+    const status = document.getElementById("password-feedback");
+    button.disabled = true;
+    status.textContent = "正在保存…";
+    try {
+      const {error} = await sync.changePassword(String(new FormData(passwordForm).get("password")));
+      status.textContent = error ? "修改失败。请尝试重新登录后再修改。" : "密码已修改。";
+      if (!error) passwordForm.reset();
+    } catch {
+      status.textContent = "修改失败。请检查网络后重试。";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  document.getElementById("sync-now")?.addEventListener("click",() => sync.refresh());
+}

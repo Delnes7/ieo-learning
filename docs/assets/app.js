@@ -8,17 +8,73 @@ const phases = [
 ];
 const weekdays = "日一二三四五六";
 let canStore = true;
-let state = {goals:[], attempts:{}, drafts:{}, errors:{}, completed:false};
+let guestStudy = emptyStudy();
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved) state = {...state,...saved};
+  if (saved) guestStudy = {...guestStudy,...saved};
 } catch { canStore = false; }
+let state = guestStudy;
+let previewStudy = emptyStudy();
+const cloudClient = location.protocol === "file:" || !window.supabase || typeof studyCloudConfig === "undefined"
+  ? null : window.supabase.createClient(studyCloudConfig.url,studyCloudConfig.key,{auth:{detectSessionInUrl:false}});
+const sync = createStudySync(cloudClient,updateStudy,{prefix:"ieo-study-v2"});
+let syncInfo = sync.snapshot();
+
 function save() {
+  if (syncInfo.user) {
+    if (syncInfo.isStudent) sync.writeDrafts(syncInfo.user.id,state.drafts);
+    return;
+  }
   if (!canStore) return;
-  try { localStorage.setItem(storageKey,JSON.stringify(state)); }
-  catch { canStore = false; document.querySelector(".site-footer span:last-child").textContent = "浏览器存储不可用。本次进度仅在页面打开期间保留。"; }
+  try { localStorage.setItem(storageKey,JSON.stringify(guestStudy)); }
+  catch { canStore = false; updateSyncLabels(); }
 }
-if (!canStore) document.querySelector(".site-footer span:last-child").textContent = "浏览器存储不可用。本次进度仅在页面打开期间保留。";
+
+function updateSyncLabels() {
+  const status = !syncInfo.user && !canStore ? "浏览器存储不可用，本次进度仅保留在当前页面。" : syncDescription(syncInfo);
+  document.getElementById("study-sync-status").textContent = status;
+  content.querySelectorAll("[data-account-status]").forEach(element => { element.textContent = status; });
+  document.getElementById("teacher-link").hidden = !syncInfo.isTeacher;
+  const accountLink = document.getElementById("account-link");
+  accountLink.textContent = syncInfo.user ? "学习账号" : "登录";
+  accountLink.hidden = location.protocol === "file:";
+}
+
+function updateStudy(next) {
+  const previous = syncInfo;
+  const previousState = state;
+  const switched = previous.user?.id !== next.user?.id;
+  syncInfo = next;
+  if (switched) previewStudy = emptyStudy();
+  if (next.isStudent) {
+    const own = next.events.filter(event => event.student_id === next.user.id);
+    state = {...studyFromEvents(own,quizzes).state,drafts:sync.readDrafts(next.user.id)};
+  } else {
+    state = next.user ? previewStudy : guestStudy;
+  }
+  const view = content.dataset.view;
+  const hasRoleChanged = previous.isTeacher !== next.isTeacher || previous.isStudent !== next.isStudent;
+  const recordsChanged = JSON.stringify(previous.events) !== JSON.stringify(next.events);
+  const rosterChanged = JSON.stringify(previous.links) !== JSON.stringify(next.links);
+  const quizKey = content.dataset.quiz;
+  if (switched || hasRoleChanged ||
+      (view === "teacher" && (recordsChanged || rosterChanged)) ||
+      (view === "account" && !next.user && previous.status !== next.status) ||
+      (["home","schedule","review"].includes(view) && JSON.stringify(previousState) !== JSON.stringify(state)) ||
+      (view === "quiz" && !state.drafts[quizKey] &&
+        JSON.stringify(previousState.attempts[quizKey]?.answers) !== JSON.stringify(state.attempts[quizKey]?.answers))) {
+    render(true,false);
+  } else if (view === "lesson") {
+    content.querySelectorAll('input[name="goal"]').forEach(input => {
+      input.checked = state.goals.includes(Number(input.value));
+    });
+    document.getElementById("goal-summary").textContent = `${state.goals.length} / 7 项学习目标已掌握`;
+    const complete = document.getElementById("complete");
+    complete.setAttribute("aria-pressed",state.completed);
+    complete.textContent = state.completed ? "已完成 · 撤销" : "标记课程已完成";
+  }
+  updateSyncLabels();
+}
 
 const dayNumber = i => String(i).padStart(2,"0");
 const dateFor = i => {
@@ -189,6 +245,7 @@ function setupQuiz(key) {
     state.attempts[key] = attempt;
     delete state.drafts[key];
     save();
+    sync.record("attempt",key,answers);
     showResults(key,attempt,{focus:true});
   });
   document.getElementById("retry-quiz").addEventListener("click",() => {
@@ -221,11 +278,15 @@ function printAnswers() {
     ${Object.values(quizzes).map(group=>`<section class="answer-sheet"><h3>${group.name} <small lang="en">${group.en}</small></h3><ol>${group.questions.map(q=>`<li><strong>${letter(q.answer)}</strong> · ${q.explanation || q.options[q.answer][2]}</li>`).join("")}</ol></section>`).join("")}`;
 }
 
-function render() {
-  const [rawView,target,anchor] = location.hash.slice(1).split("/");
-  if (rawView==="content") return;
-  const view = ["schedule","lesson","review","quiz","print","answers"].includes(rawView) ? rawView : "home";
-  const title = {home:"22 天冲刺",schedule:"22 天计划",lesson:"需求价格弹性",review:"错题本",quiz:"双语练习",print:"需求价格弹性 · 打印版",answers:"需求价格弹性 · 参考答案"};
+function render(force = false, scroll = true) {
+  let [rawView,target,anchor] = location.hash.slice(1).split("/");
+  if (rawView === "content") {
+    if (!force) return;
+    rawView = content.dataset.view;
+    target = content.dataset.quiz;
+  }
+  const view = ["schedule","lesson","review","quiz","print","answers","account","teacher"].includes(rawView) ? rawView : "home";
+  const title = {home:"22 天冲刺",schedule:"22 天计划",lesson:"需求价格弹性",review:"错题本",quiz:"双语练习",print:"需求价格弹性 · 打印版",answers:"需求价格弹性 · 参考答案",account:"学习账号",teacher:"教师端"};
   document.title = `${title[view]} · IEO Learning Hub`;
   document.body.classList.toggle("document-view",view==="print" || view==="answers");
   for (const link of document.querySelectorAll("[data-nav]")) {
@@ -233,7 +294,7 @@ function render() {
     else link.removeAttribute("aria-current");
   }
   let sectionId = view==="quiz" ? anchor : target;
-  if (content.dataset.view !== view || (view==="quiz" && content.dataset.quiz !== (Object.hasOwn(quizzes,target) ? target : "practice"))) {
+  if (force || content.dataset.view !== view || (view==="quiz" && content.dataset.quiz !== (Object.hasOwn(quizzes,target) ? target : "practice"))) {
     content.dataset.view = view;
     if (view==="home") {
       content.innerHTML = dashboard();
@@ -249,6 +310,7 @@ function render() {
         state.goals = input.checked ? [...new Set([...state.goals,i])] : state.goals.filter(goal=>goal!==i);
         document.getElementById("goal-summary").textContent = `${state.goals.length} / 7 项学习目标已掌握`;
         save();
+        sync.record("goal",String(i),input.checked);
       });
       document.getElementById("complete").addEventListener("click",event => {
         state.completed = !state.completed;
@@ -256,6 +318,7 @@ function render() {
         event.target.textContent = state.completed ? "已完成 · 撤销" : "标记课程已完成";
         document.getElementById("complete-feedback").textContent = state.completed ? "已记入课程路线。" : "已撤销完成标记。";
         save();
+        sync.record("complete","",state.completed);
       });
     } else if (view==="review") content.innerHTML = errorBank();
     else if (view==="quiz") {
@@ -263,14 +326,33 @@ function render() {
       content.dataset.quiz = key;
       content.innerHTML = quiz(key);
       setupQuiz(key);
+    } else if (view==="account" || view==="teacher") {
+      content.innerHTML = view==="account" ? accountPage(syncInfo) : teacherPage(syncInfo);
+      setupAccountControls(sync);
     } else if (view==="print") {
       content.innerHTML = lessonHeader() + chapterNotes() + printQuestions();
       setupLessonCharts();
     } else content.innerHTML = printAnswers();
   }
+  updateSyncLabels();
+  if (!scroll) return;
   const section = sectionId && document.getElementById(sectionId);
   if (section) section.scrollIntoView({block:"start"});
   else window.scrollTo(0,0);
 }
-window.addEventListener("hashchange",render);
+window.addEventListener("hashchange",() => render());
 render();
+sync.start();
+if (cloudClient) {
+  window.addEventListener("online",() => sync.refresh());
+  window.addEventListener("offline",() => sync.refresh());
+  window.addEventListener("storage",event => {
+    if (event.key?.startsWith("ieo-study-v2:") && event.key.includes(":event:")) sync.refresh();
+  });
+  document.addEventListener("visibilitychange",() => {
+    if (!document.hidden) sync.refresh();
+  });
+  window.setInterval(() => {
+    if (!document.hidden) sync.refresh();
+  },30000);
+}

@@ -340,3 +340,63 @@ details p { color: var(--ink); margin-top: 5px; }
   .answer-sheet ol { margin: 4pt 0; }
   .answer-sheet li { margin-bottom: 2pt; }
 }
+
+/* Learning account and teacher progress */
+.header-inner { column-gap: 15px; }
+.site-header .account-nav { align-items: center; }
+.account-nav #account-link {
+  border: 1px solid #9a87b5;
+  color: #eff8d8;
+}
+.account-card, .teacher-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(16px,4vw,27px);
+}
+.account-card { max-width: 540px; }
+.account-card h2 { overflow-wrap: anywhere; }
+.account-card > p { margin: 7px 0 11px; }
+.account-card > a { margin-top: 10px; }
+.account-status, .account-feedback { color: var(--muted); }
+.account-feedback:empty { display: none; }
+.account-feedback:not(:empty) { margin-top: 9px; }
+.sign-in-form { display: grid; gap: 12px; max-width: 390px; }
+.sign-in-form label { display: grid; gap: 5px; font-weight: 650; }
+.sign-in-form input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #cbbfdc;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fbfaff;
+}
+.sign-in-form button { justify-self: start; }
+.sign-in-form :disabled { opacity: .65; cursor: not-allowed; }
+.account-password { margin-top: 16px; }
+.account-password form { margin-top: 9px; }
+.teacher-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; color: var(--muted); margin-bottom: 15px; }
+.teacher-card { margin-bottom: 15px; }
+.student-heading { display: flex; align-items: start; justify-content: space-between; gap: 11px; }
+.student-heading p { color: var(--muted); margin-top: 4px; }
+.teacher-stats, .teacher-grid { display: grid; gap: 12px; margin-top: 16px; }
+.teacher-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.teacher-stats div { padding: 12px; border-radius: 11px; background: var(--lilac); }
+.teacher-stats span, .teacher-stats strong { display: block; }
+.teacher-stats strong { font-size: 1.18rem; margin-top: 2px; }
+.teacher-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.teacher-grid > div { padding: 12px; border: 1px solid var(--border); border-radius: 11px; }
+.teacher-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.teacher-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; }
+.teacher-list li + li { border-top: 1px solid var(--border); }
+.teacher-list strong { flex: none; color: var(--purple); }
+.teacher-recent { margin-top: 14px; }
+@media (max-width: 650px) {
+  .site-header .account-nav { width: auto; margin-left: auto; }
+  .site-header .account-nav a { padding-inline: 6px; }
+  .site-header nav[aria-label="主导航"] { order: 3; }
+  .teacher-stats div { padding: 7px; overflow-wrap: anywhere; }
+  .teacher-grid { grid-template-columns: minmax(0,1fr); }
+}
