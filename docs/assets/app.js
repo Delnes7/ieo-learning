@@ -114,7 +114,7 @@ async function downloadLessonPdf(button) {
   try {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
-    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=20261129-layout`);
+    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=20261129-visual`);
     if (!response.ok) throw new Error("Download unavailable");
     const blob = await response.blob();
     if (syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) return;
@@ -454,7 +454,7 @@ function renderPack(id,panel) {
   }
   const guide = syncInfo.isTeacher || calendar[id-1][2]!=="辅导";
   const sections = [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
-    ["introduction","从生活出发"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
+    ["introduction","从生活出发"],["visual-guide","先看懂，再做题"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
     ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
   content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">
     ${Object.entries(groups).map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}

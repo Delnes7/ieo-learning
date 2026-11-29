@@ -47,8 +47,10 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
     ${video && mode==="辅导" ? `<p class="muted"><a href="${video[1]}" target="_blank" rel="noopener">${video[0]}</a></p>` : ""}`)}
     ${teacher || mode!=="辅导" ? packAgenda(id) : ""}
     ${beginnerGuide(id)}
-    ${sections.map(({title,body},i)=>section(`part-${i+1}`,title[0],title[1],body.map(pair=>parallel(...pair)).join("") +
-      (expandedExplanations[id]?.[i] ?? []).map(paragraph=>`<p class="expanded-explanation">${paragraph}</p>`).join(""))).join("")}
+    ${visualLesson(id)}
+    ${sections.map(({title,body},i)=>section(`part-${i+1}`,title[0],title[1],
+      `<div class="pack-knowledge">${body.map(([en,zh])=>`<div class="pack-keypoint"><p>${formatLessonMath(zh)}</p><p class="pack-english" lang="en">${formatLessonMath(en)}</p></div>`).join("")}</div>` +
+      (expandedExplanations[id]?.[i] ?? []).map(paragraph=>`<p class="expanded-explanation">${formatLessonMath(paragraph)}</p>`).join(""))).join("")}
     ${packToolMarkup(id)}
     ${section("vocabulary","Key terms","核心词汇",table(["English","中文"],terms))}
     ${printing ? "" : `<section class="lesson-section">

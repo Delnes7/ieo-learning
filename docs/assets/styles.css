@@ -512,3 +512,46 @@ details p { color: var(--ink); margin-top: 5px; }
 .expanded-explanation { margin-top: 10px; line-height: 1.8; }
 @media print { .expanded-explanation { margin-top: 5pt; line-height: 1.45; } }
 .original-emphasis { font-size: 1.18rem; font-weight: 750; }
+
+/* Beginner-friendly visual teaching sequences for days 2–22. */
+.visual-lead { font-size: 1.05rem; line-height: 1.8; }
+.visual-compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.visual-card { padding: 16px; border-radius: 12px; background: #f1edf9; border: 1px solid #e2d9ef; }
+.visual-card:nth-child(2) { background: #eef7f0; border-color: #d6e9da; }
+.visual-card strong { display:block; color: #4f328c; }
+.visual-card:nth-child(2) strong { color: #246447; }
+.visual-card p { margin: 8px 0 0; line-height: 1.65; }
+.visual-chain { padding: 15px; margin: 12px 0 20px; text-align:center; border-radius:12px; background:#f7f5fb; line-height:1.6; }
+.visual-arrow { display:block; color:#655a77; font-size:1.3em; line-height:1.3; }
+.visual-equation { margin: 12px 0; border-radius: 10px; background:#f2eef9; padding: 12px 14px; }
+.visual-equation-name { display:block; font-size:.88rem; font-weight:700; color:#5e4b7e; }
+.visual-equation-body { overflow-x:auto; padding: 9px 0 3px; text-align:center; }
+.visual-equation math { font-size:1.12rem; }
+.visual-example { padding-left: 1.6em; line-height: 1.8; }
+.visual-example li { padding-left: .2em; margin: 8px 0; }
+.visual-tip { padding: 12px 15px; background:#fff6df; border-left:4px solid #d4a345; border-radius:6px; line-height:1.7; }
+.visual-graph { margin: 18px auto; max-width: 360px; }
+.visual-graph svg { display:block; width:100%; height:auto; font-family:system-ui,sans-serif; font-size:13px; }
+.visual-graph figcaption { color:#655b70; font-size:.88rem; line-height:1.6; }
+.pack-keypoint { margin:12px 0; padding: 11px 14px; border-left:3px solid #b5a0d5; background:#faf9fc; }
+.pack-keypoint p { margin: 0; line-height: 1.75; }
+.pack-keypoint .pack-english { margin-top:6px; color:#675d74; font-size:.9rem; }
+@media screen and (max-width:480px) { .visual-compare { gap:8px; } .visual-card { padding:12px 10px; } .visual-equation math { font-size:1rem; } }
+@media print {
+  .visual-lead, .visual-card p, .pack-keypoint p { line-height:1.45; }
+  .visual-compare { gap:7pt; margin:7pt 0; break-inside:avoid; }
+  .visual-card { padding:7pt; }
+  .visual-chain { padding:6pt; margin:5pt 0; break-inside:avoid; }
+  .visual-arrow { font-size:10pt; line-height:1.05; }
+  .visual-equation { padding:5pt 8pt; margin:5pt 0; break-inside:avoid; }
+  .visual-equation-name { font-size:9pt; }
+  .visual-equation-body { padding:3pt 0; }
+  .visual-equation math { font-size:10pt; }
+  .visual-example { line-height:1.4; }
+  .visual-example li { margin:3pt 0; }
+  .visual-tip { padding:6pt 8pt; break-inside:avoid; }
+  .visual-graph { max-width:210pt; margin:6pt auto; break-inside:avoid; }
+  .visual-graph figcaption { font-size:8pt; }
+  .pack-keypoint { margin:5pt 0; padding:5pt 7pt; break-inside:avoid; }
+  .pack-keypoint .pack-english { margin-top:3pt; font-size:9pt; }
+}
