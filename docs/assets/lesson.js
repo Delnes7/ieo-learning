@@ -30,7 +30,7 @@ const lessonSections = [
   ["vocabulary", "双语词汇", "Vocabulary"]
 ];
 
-function chapterNotes(selected = []) {
+function condensedChapterNotes(selected = []) {
   const goals = section("goals", "Learning objectives", "学习目标", `
     ${parallel("Check each objective when you can explain it without your notes.", "能独立讲清楚一项，就勾选一项。")}
     <ul class="objectives">${objectives.map(([en, zh], i) => `<li><label><input type="checkbox" name="goal" value="${i}" ${selected.includes(i) ? "checked" : ""}><span><strong>${zh}</strong><small lang="en">${en}</small></span></label></li>`).join("")}</ul>
@@ -98,4 +98,26 @@ function chapterNotes(selected = []) {
     <div class="screen-terms">${table(["English","中文"], vocabulary)}</div>
     <div class="print-only print-terms">${table(["English","中文"],vocabulary.slice(0,7))}${table(["English","中文"],vocabulary.slice(7))}</div>`);
   return goals + intro + calculation + types + factors + revenue + applications + terms;
+}
+
+function chapterNotes(selected = []) {
+  const original = document.createElement("div");
+  original.innerHTML = originalPedSections.map(({id,html}) =>
+    `<section class="lesson-section original-lesson" id="${id}">${html}</section>`).join("");
+
+  const interactive = document.createElement("div");
+  interactive.innerHTML = condensedChapterNotes(selected);
+  const take = selector => interactive.querySelector(selector);
+  original.querySelector('[data-original-tool="calculator"]').replaceWith(take("#calculator"));
+  original.querySelector('[data-original-tool="revenue"]').replaceWith(take("#revenue-tool"));
+  const types = original.querySelector("#types");
+  types.append(take("#demand-tool"),take(".print-figures"),take(".slope-explanation"));
+  const revenue = original.querySelector("#revenue");
+  revenue.append(take(".revenue-print"));
+  const goals = take("#goals");
+  const glossary = document.createElement("div");
+  glossary.id = "vocabulary";
+  glossary.innerHTML = `<h3>Key Vocabulary 核心词汇</h3>${table(["English","中文"],vocabulary)}`;
+  goals.insertBefore(glossary,goals.querySelector(".resources"));
+  return goals.outerHTML + original.innerHTML;
 }
