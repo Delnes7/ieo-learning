@@ -1,0 +1,27 @@
+{
+  "id": "d17-application",
+  "question_en": "A loan pays out 2000. It requires 12 monthly payments of 180 and a separate fee of 40. What is total borrowing cost?",
+  "question_zh": "借款实际收到2000，分12个月每月还180，另收40手续费。总借贷成本？",
+  "options": [
+    {
+      "id": "A",
+      "en": "160",
+      "zh": "160"
+    },
+    {
+      "id": "B",
+      "en": "200",
+      "zh": "200"
+    },
+    {
+      "id": "C",
+      "en": "2160",
+      "zh": "2160"
+    },
+    {
+      "id": "D",
+      "en": "2200",
+      "zh": "2200"
+    }
+  ]
+}

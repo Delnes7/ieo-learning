@@ -1,0 +1,27 @@
+{
+  "id": "d18-application",
+  "question_en": "A tax of 4 per unit reduces sales to 70 units. The consumer price rises by 3 per unit. Which combination is correct?",
+  "question_zh": "单位税4使销量降至70，消费者每件多付3。哪组结果正确？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Tax revenue 210; producer burden 1 per unit.",
+      "zh": "税收210；生产者每件承担1。"
+    },
+    {
+      "id": "B",
+      "en": "Tax revenue 280; producer burden 3 per unit.",
+      "zh": "税收280；生产者每件承担3。"
+    },
+    {
+      "id": "C",
+      "en": "Tax revenue 280; producer burden 1 per unit.",
+      "zh": "税收280；生产者每件承担1。"
+    },
+    {
+      "id": "D",
+      "en": "Tax revenue 70; producer burden 4 per unit.",
+      "zh": "税收70；生产者每件承担4。"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "d09-application",
+  "question_en": "A country produces 100 units at a base-year price of 8. This year it produces 120 units at a price of 10. What is this year's real GDP at base-year prices?",
+  "question_zh": "基年生产100件，价格8；今年生产120件，价格10。今年按基年价格计算的实际GDP是多少？",
+  "options": [
+    {
+      "id": "A",
+      "en": "800",
+      "zh": "800"
+    },
+    {
+      "id": "B",
+      "en": "960",
+      "zh": "960"
+    },
+    {
+      "id": "C",
+      "en": "1000",
+      "zh": "1000"
+    },
+    {
+      "id": "D",
+      "en": "1200",
+      "zh": "1200"
+    }
+  ]
+}

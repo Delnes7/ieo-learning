@@ -1,0 +1,6 @@
+{
+  "lesson": "day-06",
+  "implementation": "外部性实验：横轴Q，MPB=90−0.8Q，MPC=10+0.8Q。负生产模式MSC=MPC+c，MSB=MPB；正消费模式MSB=MPB+c，MSC=MPC；c∈[0,24]。市场Qm=50；社会Q*=50±c/1.6；DWL=0.5×c×|Q*−50|。画社会曲线、两交点及净损失。",
+  "validation": "c=16：负生产Q*=40、正消费Q*=60，均DWL80；c=0两交点重合。",
+  "note": "模型为假设教学示意，非实际数据；各项验证均需通过。"
+}

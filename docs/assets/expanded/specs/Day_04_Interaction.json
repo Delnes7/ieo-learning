@@ -1,0 +1,6 @@
+{
+  "lesson": "day-04",
+  "implementation": "线性剩余图：P_D=a−Q，P_S=b+Q，a∈[40,100]、b∈[0,30]且a>b。Qe=(a−b)/2，Pe=(a+b)/2；分别填充三角区域并实时显示CS、PS和TS。",
+  "validation": "a=60,b=0：Q30 P30，CS450 PS450 TS900；a=80,b=20：Q30 P50，两块均450。",
+  "note": "模型为假设教学示意，非实际数据；各项验证均需通过。"
+}

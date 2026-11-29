@@ -1,0 +1,27 @@
+{
+  "id": "d19-application",
+  "question_en": "Nominal wages rise by 4% and CPI rises by 5%. What happens to real wages?",
+  "question_zh": "名义工资上涨4%，CPI上涨5%。实际工资如何变化？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Fall by approximately 0.95%.",
+      "zh": "约下降0.95%。"
+    },
+    {
+      "id": "B",
+      "en": "Rise by approximately 0.95%.",
+      "zh": "约上涨0.95%。"
+    },
+    {
+      "id": "C",
+      "en": "Rise by 4%.",
+      "zh": "上涨4%。"
+    },
+    {
+      "id": "D",
+      "en": "Remain unchanged.",
+      "zh": "保持不变。"
+    }
+  ]
+}

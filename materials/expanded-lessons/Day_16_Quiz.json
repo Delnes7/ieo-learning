@@ -1,0 +1,27 @@
+{
+  "id": "d16-application",
+  "question_en": "A deposit of 1000 earns 10% interest compounded annually. How much interest is earned over two years?",
+  "question_zh": "存款1000，年利率10%，每年复利一次。两年获得多少利息？",
+  "options": [
+    {
+      "id": "A",
+      "en": "100",
+      "zh": "100"
+    },
+    {
+      "id": "B",
+      "en": "200",
+      "zh": "200"
+    },
+    {
+      "id": "C",
+      "en": "1210",
+      "zh": "1210"
+    },
+    {
+      "id": "D",
+      "en": "210",
+      "zh": "210"
+    }
+  ]
+}

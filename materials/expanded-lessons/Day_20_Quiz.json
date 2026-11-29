@@ -1,0 +1,27 @@
+{
+  "id": "d20-application",
+  "question_en": "The unemployment rate rises from 4% to 6%. By how many percentage points does it rise?",
+  "question_zh": "失业率从4%升至6%。上涨多少个百分点？",
+  "options": [
+    {
+      "id": "A",
+      "en": "0.5",
+      "zh": "0.5"
+    },
+    {
+      "id": "B",
+      "en": "50",
+      "zh": "50"
+    },
+    {
+      "id": "C",
+      "en": "1.5",
+      "zh": "1.5"
+    },
+    {
+      "id": "D",
+      "en": "2",
+      "zh": "2"
+    }
+  ]
+}

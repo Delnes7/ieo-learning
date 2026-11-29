@@ -48,7 +48,7 @@ function packAssessments(id) {
   };
   const result = Object.fromEntries(Object.entries(groups).map(([key,questions])=>{
     const names = {warmup:["课前测","Pre-class check","5–8 分钟"],practice:[calendar[id-1][2]==="自学"?"自学练习":"课堂练习","Practice","10–15 分钟"],homework:["课后作业","Homework","15–20 分钟"]};
-    if (id===20 && key==="practice") names.practice = ["完整模拟考试","Full practice mock","45 分钟"];
+    if (id===20 && key==="practice") names.practice = ["原创计时练习","Original timed practice","45 分钟（自编练习）"];
     if (id===21 && key==="practice") names.practice = ["计时复盘模拟","Timed review practice","25 分钟"];
     if (id===22) {
       names.warmup = ["赛前热身（可选）","Optional warm-up","5 分钟"];
@@ -57,7 +57,7 @@ function packAssessments(id) {
     }
     const [name,en,time] = names[key];
     return [key,{name,en,time,questions:questions.map(rotateQuestion),timer:key==="practice"?({20:45,21:25}[id]??0):0,
-      intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":"先完成整组再查看解析。"}];
+      intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":id===20?"这是一组网站原有的自编计时练习，并非官方或全真试卷；实际考试规则以通知为准。":"先完成整组再查看解析。"}];
   }));
   assessmentCache.set(id,result);
   return result;

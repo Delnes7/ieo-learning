@@ -1,0 +1,27 @@
+{
+  "id": "d12-application",
+  "question_en": "There are 180 employed people and 20 unemployed people. Ten unemployed people stop seeking work and are no longer in the labour force. No other changes occur. What is the new unemployment rate?",
+  "question_zh": "就业180人、失业20人，其中10人停止求职并退出劳动力，其他情况不变。新失业率是多少？",
+  "options": [
+    {
+      "id": "A",
+      "en": "10%",
+      "zh": "10%"
+    },
+    {
+      "id": "B",
+      "en": "About 5.56%",
+      "zh": "约5.56%"
+    },
+    {
+      "id": "C",
+      "en": "5%",
+      "zh": "5%"
+    },
+    {
+      "id": "D",
+      "en": "About 5.26%",
+      "zh": "约5.26%"
+    }
+  ]
+}

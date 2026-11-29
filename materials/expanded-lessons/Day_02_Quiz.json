@@ -1,0 +1,27 @@
+{
+  "id": "d02-application",
+  "question_en": "Income rises by 10% and demand for a good falls by 5%. Which conclusion follows?",
+  "question_zh": "收入增加10%，某商品需求减少5%。可得出哪项结论？",
+  "options": [
+    {
+      "id": "A",
+      "en": "It is a normal good.",
+      "zh": "它是正常品。"
+    },
+    {
+      "id": "B",
+      "en": "It is a demerit good.",
+      "zh": "它是劣效品。"
+    },
+    {
+      "id": "C",
+      "en": "It is an inferior good in this income range.",
+      "zh": "它在该收入区间是低档品。"
+    },
+    {
+      "id": "D",
+      "en": "Its PED equals −0.5.",
+      "zh": "其需求价格弹性等于−0.5。"
+    }
+  ]
+}

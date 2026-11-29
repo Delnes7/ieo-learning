@@ -1,0 +1,27 @@
+{
+  "id": "d15-application",
+  "question_en": "Assets are 4000 and liabilities are 1500. A person uses 500 of existing cash to repay 500 of loan principal. Ignoring fees, what is the new net worth?",
+  "question_zh": "资产4000、负债1500。用现有现金500偿还贷款本金500，不计费用，新净资产是多少？",
+  "options": [
+    {
+      "id": "A",
+      "en": "2500",
+      "zh": "2500"
+    },
+    {
+      "id": "B",
+      "en": "2000",
+      "zh": "2000"
+    },
+    {
+      "id": "C",
+      "en": "3000",
+      "zh": "3000"
+    },
+    {
+      "id": "D",
+      "en": "3500",
+      "zh": "3500"
+    }
+  ]
+}

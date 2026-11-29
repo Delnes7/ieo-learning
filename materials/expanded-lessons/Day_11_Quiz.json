@@ -1,0 +1,27 @@
+{
+  "id": "d11-application",
+  "question_en": "Real GDP growth slows from 6% to 2%. What can be inferred?",
+  "question_zh": "实际GDP增长率从6%降至2%。可推断什么？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Real GDP continues to rise, but more slowly.",
+      "zh": "实际GDP继续增加，但增速放缓。"
+    },
+    {
+      "id": "B",
+      "en": "Real GDP falls by 4%.",
+      "zh": "实际GDP下降4%。"
+    },
+    {
+      "id": "C",
+      "en": "Real GDP falls by 2%.",
+      "zh": "实际GDP下降2%。"
+    },
+    {
+      "id": "D",
+      "en": "Potential GDP must fall.",
+      "zh": "潜在GDP必然下降。"
+    }
+  ]
+}

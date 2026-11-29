@@ -1,0 +1,27 @@
+{
+  "id": "d05-application",
+  "question_en": "A unit tax of 5 raises the consumer price from 12 to 15. How much of the tax is borne by producers per unit?",
+  "question_zh": "单位税5元，消费者价格由12升至15。生产者每单位承担多少税？",
+  "options": [
+    {
+      "id": "A",
+      "en": "1",
+      "zh": "1"
+    },
+    {
+      "id": "B",
+      "en": "2",
+      "zh": "2"
+    },
+    {
+      "id": "C",
+      "en": "3",
+      "zh": "3"
+    },
+    {
+      "id": "D",
+      "en": "5",
+      "zh": "5"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "d06-application",
+  "question_en": "An additional unit costs producers 40 and causes external damage of 20. Its private and social benefits are both 50. Which statement is correct?",
+  "question_zh": "额外一单位私人成本40、外部损害20，私人及社会收益均为50。哪项正确？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Both private and social decisions favour production.",
+      "zh": "私人及社会都希望生产。"
+    },
+    {
+      "id": "B",
+      "en": "Neither favours production.",
+      "zh": "私人及社会都不希望生产。"
+    },
+    {
+      "id": "C",
+      "en": "Private decisions favour production, but social decisions do not.",
+      "zh": "私人希望生产，但社会不希望。"
+    },
+    {
+      "id": "D",
+      "en": "Social decisions favour production, but private decisions do not.",
+      "zh": "社会希望生产，但私人不希望。"
+    }
+  ]
+}

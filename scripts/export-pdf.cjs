@@ -26,8 +26,12 @@ async function main() {
         const file = `lesson-${number}-${view==="answers" ? "answers" : day===1 ? "ped" : "handout"}.pdf`;
         const hash = day===1 ? view : `day/${number}/${view}`;
         await page.goto(`${source}#${hash}`);
-        await page.locator(`#content[data-view="${view}"] h1`).waitFor();
+        await page.locator(`#content[data-view="${view}"] h1`).first().waitFor();
         await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(async () => {
+          const images = [...document.querySelectorAll('#content img')];
+          await Promise.all(images.map(image => image.decode()));
+        });
         await page.pdf({
           path: path.join(folder,file),
           format: "A4",

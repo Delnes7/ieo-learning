@@ -1,0 +1,27 @@
+{
+  "id": "d04-application",
+  "question_en": "A linear demand curve has a price intercept of 90. Equilibrium price is 50 and quantity is 20. What is consumer surplus?",
+  "question_zh": "直线需求曲线价格截距90，均衡价50、量20。消费者剩余是多少？",
+  "options": [
+    {
+      "id": "A",
+      "en": "200",
+      "zh": "200"
+    },
+    {
+      "id": "B",
+      "en": "800",
+      "zh": "800"
+    },
+    {
+      "id": "C",
+      "en": "1000",
+      "zh": "1000"
+    },
+    {
+      "id": "D",
+      "en": "400",
+      "zh": "400"
+    }
+  ]
+}

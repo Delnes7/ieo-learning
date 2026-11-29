@@ -1,0 +1,27 @@
+{
+  "id": "d03-application",
+  "question_en": "Demand and supply both fall. Assuming standard sloping curves and both shifts are nonzero, what must happen?",
+  "question_zh": "需求与供给都减少。假设标准斜率且两条曲线均移动，什么一定发生？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Equilibrium quantity falls.",
+      "zh": "均衡数量下降。"
+    },
+    {
+      "id": "B",
+      "en": "Equilibrium price falls.",
+      "zh": "均衡价格下降。"
+    },
+    {
+      "id": "C",
+      "en": "Equilibrium price rises.",
+      "zh": "均衡价格上升。"
+    },
+    {
+      "id": "D",
+      "en": "Equilibrium quantity rises.",
+      "zh": "均衡数量增加。"
+    }
+  ]
+}

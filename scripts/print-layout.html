@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../docs/">
   <title>IEO Learning Hub · 打印版</title>
   <link rel="stylesheet" href="../docs/assets/styles.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 </head>
 <body class="document-view">
   <main id="content" class="shell"></main>
@@ -22,12 +24,31 @@
   <script src="../docs/assets/visual-lessons.js"></script>
   <script src="../docs/assets/source-handouts.js"></script>
   <script src="../docs/assets/source-render.js"></script>
+  <script src="../docs/assets/expanded-handouts.js"></script>
+  <script src="../docs/assets/expanded-models.js"></script>
+  <script src="../docs/assets/expanded-labs.js"></script>
+  <script src="../docs/assets/expanded-render.js"></script>
+  <script src="../docs/assets/day01-handout.js"></script>
+  <script src="../docs/assets/day01-reader.js"></script>
   <script src="../docs/assets/pack-layout.js"></script>
   <script src="../docs/assets/charts.js"></script>
   <script src="../docs/assets/pack-tools.js"></script>
   <script src="../docs/assets/worksheet.js"></script>
   <script>
     const sheet = document.getElementById("content");
+    const preview = new URLSearchParams(location.search).has('preview');
+    function renderPreview() {
+      const [,rawDay,mode,anchor] = location.hash.slice(1).split('/');
+      const day = Object.hasOwn(expandedHandouts,Number(rawDay)) ? Number(rawDay) : 1;
+      document.body.classList.remove('document-view');
+      sheet.innerHTML = `<header class="lesson-header"><p>本地预览 · 新版讲义</p><h1>${expandedHandouts[day].zh}</h1>
+        <label>选择课程 <select id="preview-day">${Object.entries(expandedHandouts).map(([id,lesson])=>`<option value="${id}" ${Number(id)===day?'selected':''}>第 ${id} 天 · ${lesson.zh}</option>`).join('')}</select></label></header>${day===1 ? '<div data-day01-handout></div>' : expandedNotes(day)}`;
+      sheet.querySelector('#preview-day').addEventListener('change', event=>{location.hash=`day/${event.target.value}`;});
+      if (day===1) mountDay01Handout(sheet);
+      else setupExpanded(sheet,day,'local-reading-preview');
+      if(mode==='notes' && anchor) (day===1 ? day01HandoutSection(sheet,anchor) : document.getElementById(anchor))?.scrollIntoView();
+      else window.scrollTo(0,0);
+    }
     function renderPrintLayout() {
       const [route,day,mode] = location.hash.slice(1).split("/");
       const id = route === "day" ? Number(day) : 1;
@@ -36,15 +57,26 @@
       if (id === 1) delete sheet.dataset.pack;
       else sheet.dataset.pack = id;
       if (id === 1) {
-        sheet.innerHTML = answers ? printAnswers() : lessonHeader() + chapterNotes() + printQuestions();
-        if (!answers) setupLessonCharts();
+        sheet.innerHTML = answers ? printAnswers() : lessonHeader() + chapterNotes([], {printing:true}) + printQuestions();
+        if (!answers) mountDay01Handout(sheet);
       } else {
         sheet.innerHTML = packPrintLayout(id,answers);
-        if (!answers) setupPackTools(id);
+        if (!answers && !expandedHandouts[id]) setupPackTools(id);
       }
     }
-    window.addEventListener("hashchange",renderPrintLayout);
-    renderPrintLayout();
+    if(preview) {
+      window.addEventListener('hashchange',renderPreview);
+      sheet.addEventListener('click', event=>{
+        const href = event.target.closest('a')?.getAttribute('href');
+        if(!href?.startsWith('#')) return;
+        event.preventDefault();
+        location.hash = href.replace(/^#lesson(?:\/([^/]+))?$/,(_,anchor)=>`#day/1${anchor?`/notes/${anchor}`:''}`);
+      });
+      renderPreview();
+    } else {
+      window.addEventListener("hashchange",renderPrintLayout);
+      renderPrintLayout();
+    }
   </script>
 </body>
 </html>

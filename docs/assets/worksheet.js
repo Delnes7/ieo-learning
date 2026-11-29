@@ -8,7 +8,7 @@ function lessonHeader() {
 }
 
 function optionText(option) {
-  return `<span lang="en">${option[0]}</span>${option[1] ? `<span class="option-translation">${option[1]}</span>` : ""}`;
+  return `<span lang="en">${option[0]}</span>${option[1] && option[1] !== option[0] ? `<span class="option-translation">${option[1]}</span>` : ""}`;
 }
 
 function printQuestions() {

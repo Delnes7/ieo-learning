@@ -1,0 +1,27 @@
+{
+  "id": "d10-application",
+  "question_en": "Energy costs rise while aggregate demand remains unchanged. In the basic AD–SRAS model, what is the short-run result?",
+  "question_zh": "能源成本上升而总需求不变。基本AD–SRAS模型的短期结果？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Price level falls; output rises.",
+      "zh": "价格水平下降，产出上升。"
+    },
+    {
+      "id": "B",
+      "en": "Both fall.",
+      "zh": "两者均下降。"
+    },
+    {
+      "id": "C",
+      "en": "Price level rises; output falls.",
+      "zh": "价格水平上升，产出下降。"
+    },
+    {
+      "id": "D",
+      "en": "Both rise.",
+      "zh": "两者均上升。"
+    }
+  ]
+}

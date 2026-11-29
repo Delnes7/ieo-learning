@@ -100,12 +100,6 @@ function condensedChapterNotes(selected = []) {
   return goals + intro + calculation + types + factors + revenue + applications + terms;
 }
 
-function chapterNotes(selected = [], {teacher = false} = {}) {
-  const interactive = document.createElement("div");
-  interactive.innerHTML = condensedChapterNotes(selected);
-  const take = selector => interactive.querySelector(selector);
-  const goals = take("#goals");
-  const tools = ["#calculator", "#demand-tool", ".print-figures", ".slope-explanation", "#revenue-tool", ".revenue-print"].map(selector=>take(selector).outerHTML).join("");
-  return `<details class="lesson-section progress-details"><summary>学习进度记录</summary>${goals.outerHTML}</details>` +
-    sourceNotes(1,{teacher}) + `<section class="lesson-section source-tools"><h2>动手实验</h2>${tools}</section>`;
+function chapterNotes(selected = [], {printing = false} = {}) {
+  return '<div data-day01-handout></div>' + (printing ? '' : legacyGoalRecord(1,selected));
 }

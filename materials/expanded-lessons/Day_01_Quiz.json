@@ -1,0 +1,27 @@
+{
+  "id": "d01-application",
+  "question_en": "A cinema raises its ticket price from 20 to 22. Sales fall from 100 to 85. Which statement is correct?",
+  "question_zh": "电影院票价从20涨到22，销量从100降至85。哪项正确？",
+  "options": [
+    {
+      "id": "A",
+      "en": "Demand is inelastic and revenue rises.",
+      "zh": "需求缺乏弹性，收益增加。"
+    },
+    {
+      "id": "B",
+      "en": "Demand is elastic and revenue falls.",
+      "zh": "需求富有弹性，收益减少。"
+    },
+    {
+      "id": "C",
+      "en": "Demand is elastic and revenue rises.",
+      "zh": "需求富有弹性，收益增加。"
+    },
+    {
+      "id": "D",
+      "en": "Demand is unit elastic and revenue is unchanged.",
+      "zh": "需求为单位弹性，收益不变。"
+    }
+  ]
+}

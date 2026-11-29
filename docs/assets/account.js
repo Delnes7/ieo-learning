@@ -131,7 +131,10 @@ function teacherPage(info,{materials = false} = {}) {
       }
       const status = progress.completed ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
       const score = key => progress.attempts[key] ? `${progress.attempts[key].score} / ${groups[key].questions.length}` : "未提交";
-      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score("homework")];
+      const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
+        ? [`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score('expanded_application')]
+        : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
+      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score("homework"),...expanded];
     });
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const courses = publishedLessons.map(lessonId => {
@@ -145,7 +148,7 @@ function teacherPage(info,{materials = false} = {}) {
       <section class="teacher-access"><h3>课程解锁</h3><ul>${courses}</ul><p class="account-feedback" data-access-feedback role="status"></p></section>
       <div class="teacher-stats">
         <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>
-        <div><span>已掌握目标</span><strong>${progress.goals.length} / ${objectives.length}</strong></div>
+        <div><span>旧版目标</span><strong>${progress.goals.filter(goal=>goal<80).length} / ${objectives.length}</strong></div>
         <div><span>待复习错题</span><strong>${Object.keys(progress.errors).length} 道</strong></div>
       </div>
       <div class="teacher-grid">
@@ -153,7 +156,7 @@ function teacherPage(info,{materials = false} = {}) {
         <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topic}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
       </div>
       <details class="pack-teacher-progress"><summary>各课进度与测验成绩</summary>
-        ${table(["课程","进度","课前测","练习／模拟","作业"],courseProgress)}</details>
+        ${table(["课程","进度","课前测","练习／模拟","作业",...(studyCloudConfig.expandedSyncEnabled?["新版目标","讲义应用题"]:[])],courseProgress)}</details>
       ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary><ul class="teacher-list">${recent.map(attempt=>`<li><span>${quizzes[attempt.key].name} · ${studyDateText(attempt.submittedAt)}</span><strong>${attempt.score} / ${quizzes[attempt.key].questions.length}</strong></li>`).join("")}</ul></details>` : ""}
     </section>`;
   }

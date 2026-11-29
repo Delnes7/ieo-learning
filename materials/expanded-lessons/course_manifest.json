@@ -1,0 +1,1289 @@
+{
+  "course": "IEO Junior-HL 21-day prep",
+  "status": "original teaching material; current-season official scope unverified",
+  "lessons": [
+    {
+      "id": "day-01",
+      "day": 1,
+      "date": "2026-11-29",
+      "title": "Day 01 — Price Elasticity of Demand (PED)",
+      "title_zh": "需求价格弹性",
+      "handout": "lessons/Day_01_Handout.md",
+      "interaction": "lessons/Day_01_Interaction.json",
+      "quiz": "lessons/Day_01_Quiz.json",
+      "teacher_key": "teacher/Day_01_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "需求价格弹性"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 从需求定律到弹性"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 计算方法"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 五类弹性"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 为什么不同商品的弹性不同"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 总收益的关系"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 5467,
+      "images": 7
+    },
+    {
+      "id": "day-02",
+      "day": 2,
+      "date": "2026-11-30",
+      "title": "Day 02 — Income and Cross Elasticities",
+      "title_zh": "需求收入与交叉弹性",
+      "handout": "lessons/Day_02_Handout.md",
+      "interaction": "lessons/Day_02_Interaction.json",
+      "quiz": "lessons/Day_02_Quiz.json",
+      "teacher_key": "teacher/Day_02_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "需求收入与交叉弹性"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 收入改变需求"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 必需品与奢侈品"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 其他商品的价格"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 如何识别考题"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3682,
+      "images": 3
+    },
+    {
+      "id": "day-03",
+      "day": 3,
+      "date": "2026-12-01",
+      "title": "Day 03 — Price Elasticity of Supply and Market Equilibrium",
+      "title_zh": "供给弹性与市场均衡",
+      "handout": "lessons/Day_03_Handout.md",
+      "interaction": "lessons/Day_03_Interaction.json",
+      "quiz": "lessons/Day_03_Quiz.json",
+      "teacher_key": "teacher/Day_03_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "供给弹性与市场均衡"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 供给反应的程度"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 决定供给弹性的因素"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 市场如何达成均衡"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 四种曲线移动"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 两条曲线一起变化"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 4209,
+      "images": 7
+    },
+    {
+      "id": "day-04",
+      "day": 4,
+      "date": "2026-12-02",
+      "title": "Day 04 — Consumer and Producer Surplus",
+      "title_zh": "消费者与生产者剩余",
+      "handout": "lessons/Day_04_Handout.md",
+      "interaction": "lessons/Day_04_Interaction.json",
+      "quiz": "lessons/Day_04_Quiz.json",
+      "teacher_key": "teacher/Day_04_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "消费者与生产者剩余"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 消费者剩余"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 生产者剩余"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 面积与效率"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 价格变动怎么读图"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3145,
+      "images": 1
+    },
+    {
+      "id": "day-05",
+      "day": 5,
+      "date": "2026-12-03",
+      "title": "Day 05 — Government Intervention in Markets",
+      "title_zh": "市场中的政府干预",
+      "handout": "lessons/Day_05_Handout.md",
+      "interaction": "lessons/Day_05_Interaction.json",
+      "quiz": "lessons/Day_05_Quiz.json",
+      "teacher_key": "teacher/Day_05_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "市场中的政府干预"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 为什么干预"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 间接税"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 补贴"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 最高与最低限价"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 其他措施"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3743,
+      "images": 4
+    },
+    {
+      "id": "day-06",
+      "day": 6,
+      "date": "2026-12-04",
+      "title": "Day 06 — Externalities and Market Failure",
+      "title_zh": "外部性与市场失灵",
+      "handout": "lessons/Day_06_Handout.md",
+      "interaction": "lessons/Day_06_Interaction.json",
+      "quiz": "lessons/Day_06_Quiz.json",
+      "teacher_key": "teacher/Day_06_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "外部性与市场失灵"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 外部性是什么意思"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 边际量的四条线"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 市场量与社会最优量"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 商品分类"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 政策怎样对应"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3895,
+      "images": 2
+    },
+    {
+      "id": "day-07",
+      "day": 7,
+      "date": "2026-12-05",
+      "title": "Day 07 — Costs, Revenue and Profit",
+      "title_zh": "企业成本、收益与利润",
+      "handout": "lessons/Day_07_Handout.md",
+      "interaction": "lessons/Day_07_Interaction.json",
+      "quiz": "lessons/Day_07_Quiz.json",
+      "teacher_key": "teacher/Day_07_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "企业成本、收益与利润"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 成本从哪里来"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 为什么 MC 与 AC 不同"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 收益与利润"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 利润最大化"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3309,
+      "images": 1
+    },
+    {
+      "id": "day-08",
+      "day": 8,
+      "date": "2026-12-06",
+      "title": "Day 08 — Firm Growth, Economies of Scale and Market Structures",
+      "title_zh": "企业成长、规模经济与市场结构",
+      "handout": "lessons/Day_08_Handout.md",
+      "interaction": "lessons/Day_08_Interaction.json",
+      "quiz": "lessons/Day_08_Quiz.json",
+      "teacher_key": "teacher/Day_08_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "企业成长、规模经济与市场结构"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 企业类型与成长"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 规模经济"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 规模不经济"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 四种市场结构"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 市场力量与消费者"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3757,
+      "images": 1
+    },
+    {
+      "id": "day-09",
+      "day": 9,
+      "date": "2026-12-07",
+      "title": "Day 09 — National Income and the Circular Flow",
+      "title_zh": "国民收入与收入循环",
+      "handout": "lessons/Day_09_Handout.md",
+      "interaction": "lessons/Day_09_Interaction.json",
+      "quiz": "lessons/Day_09_Quiz.json",
+      "teacher_key": "teacher/Day_09_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "国民收入与收入循环"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 收入循环怎样运行"
+        },
+        {
+          "order": 5,
+          "heading": "02 / GDP 的定义与三种方法"
+        },
+        {
+          "order": 6,
+          "heading": "03 / GDP 与 GNP"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 名义与实际"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3644,
+      "images": 1
+    },
+    {
+      "id": "day-10",
+      "day": 10,
+      "date": "2026-12-08",
+      "title": "Day 10 — Aggregate Demand and Aggregate Supply",
+      "title_zh": "总需求与总供给",
+      "handout": "lessons/Day_10_Handout.md",
+      "interaction": "lessons/Day_10_Interaction.json",
+      "quiz": "lessons/Day_10_Quiz.json",
+      "teacher_key": "teacher/Day_10_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "总需求与总供给"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 先认识坐标"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 总需求如何移动"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 短期总供给"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 长期总供给"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 用图推理"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 4010,
+      "images": 6
+    },
+    {
+      "id": "day-11",
+      "day": 11,
+      "date": "2026-12-09",
+      "title": "Day 11 — Economic Growth and the Business Cycle",
+      "title_zh": "经济增长与经济周期",
+      "handout": "lessons/Day_11_Handout.md",
+      "interaction": "lessons/Day_11_Interaction.json",
+      "quiz": "lessons/Day_11_Quiz.json",
+      "teacher_key": "teacher/Day_11_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "经济增长与经济周期"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 增长到底是什么"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 计算与比较"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 经济周期"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 增长的来源"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 增长的得失"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3585,
+      "images": 2
+    },
+    {
+      "id": "day-12",
+      "day": 12,
+      "date": "2026-12-10",
+      "title": "Day 12 — Unemployment",
+      "title_zh": "失业",
+      "handout": "lessons/Day_12_Handout.md",
+      "interaction": "lessons/Day_12_Interaction.json",
+      "quiz": "lessons/Day_12_Quiz.json",
+      "teacher_key": "teacher/Day_12_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "失业"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 谁算失业"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 四种主要失业"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 失业的后果"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 针对原因选择政策"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3055,
+      "images": 0
+    },
+    {
+      "id": "day-13",
+      "day": 13,
+      "date": "2026-12-11",
+      "title": "Day 13 — Inflation and Price Stability",
+      "title_zh": "通胀与价格稳定",
+      "handout": "lessons/Day_13_Handout.md",
+      "interaction": "lessons/Day_13_Interaction.json",
+      "quiz": "lessons/Day_13_Quiz.json",
+      "teacher_key": "teacher/Day_13_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "通胀与价格稳定"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 什么是通货膨胀"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 三个容易混淆的词"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 两种主要原因"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 通胀影响谁"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 通缩为什么不总是好事"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3305,
+      "images": 1
+    },
+    {
+      "id": "day-14",
+      "day": 14,
+      "date": "2026-12-12",
+      "title": "Day 14 — Macroeconomic Objectives and Policies",
+      "title_zh": "宏观经济目标与政策",
+      "handout": "lessons/Day_14_Handout.md",
+      "interaction": "lessons/Day_14_Interaction.json",
+      "quiz": "lessons/Day_14_Quiz.json",
+      "teacher_key": "teacher/Day_14_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "宏观经济目标与政策"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 政府的宏观目标"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 财政政策"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 货币政策"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 供给侧政策"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 如何选政策"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3347,
+      "images": 0
+    },
+    {
+      "id": "day-15",
+      "day": 15,
+      "date": "2026-12-13",
+      "title": "Day 15 — Income, Spending and Budgeting",
+      "title_zh": "收入、消费与预算",
+      "handout": "lessons/Day_15_Handout.md",
+      "interaction": "lessons/Day_15_Interaction.json",
+      "quiz": "lessons/Day_15_Quiz.json",
+      "teacher_key": "teacher/Day_15_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "收入、消费与预算"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 为什么需要预算"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 收入与支出表"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 资产负债表"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 如何作消费决策"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3327,
+      "images": 1
+    },
+    {
+      "id": "day-16",
+      "day": 16,
+      "date": "2026-12-14",
+      "title": "Day 16 — Saving, Interest and Financial Institutions",
+      "title_zh": "储蓄、利息与金融机构",
+      "handout": "lessons/Day_16_Handout.md",
+      "interaction": "lessons/Day_16_Interaction.json",
+      "quiz": "lessons/Day_16_Quiz.json",
+      "teacher_key": "teacher/Day_16_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "储蓄、利息与金融机构"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 三类账户"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 金融机构"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 单利怎么算"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 复利怎么算"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 实际收益"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3737,
+      "images": 1
+    },
+    {
+      "id": "day-17",
+      "day": 17,
+      "date": "2026-12-15",
+      "title": "Day 17 — Credit and Consumer Loans",
+      "title_zh": "信用与消费贷款",
+      "handout": "lessons/Day_17_Handout.md",
+      "interaction": "lessons/Day_17_Interaction.json",
+      "quiz": "lessons/Day_17_Quiz.json",
+      "teacher_key": "teacher/Day_17_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "信用与消费贷款"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 什么是信用"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 常见借贷类型"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 如何比较贷款"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 单利与分期的区别"
+        },
+        {
+          "order": 8,
+          "heading": "05 / 借款决策与风险"
+        },
+        {
+          "order": 9,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 10,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 11,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 12,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3338,
+      "images": 0
+    },
+    {
+      "id": "day-18",
+      "day": 18,
+      "date": "2026-12-16",
+      "title": "Day 18 — Integrated Review: Microeconomics",
+      "title_zh": "微观综合复习与薄弱点补充",
+      "handout": "lessons/Day_18_Handout.md",
+      "interaction": "lessons/Day_18_Interaction.json",
+      "quiz": "lessons/Day_18_Quiz.json",
+      "teacher_key": "teacher/Day_18_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "微观综合复习与薄弱点补充"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 基础概念快速检查"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 把市场题拆成三个问题"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 政府干预与市场失灵"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 企业综合"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3514,
+      "images": 2
+    },
+    {
+      "id": "day-19",
+      "day": 19,
+      "date": "2026-12-17",
+      "title": "Day 19 — Integrated Review: Macroeconomics and Finance",
+      "title_zh": "宏观与个人理财综合复习",
+      "handout": "lessons/Day_19_Handout.md",
+      "interaction": "lessons/Day_19_Interaction.json",
+      "quiz": "lessons/Day_19_Quiz.json",
+      "teacher_key": "teacher/Day_19_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "宏观与个人理财综合复习"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 宏观计算的统一思路"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 宏观图像与政策"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 财务表与利息"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 交叉理解"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3234,
+      "images": 2
+    },
+    {
+      "id": "day-20",
+      "day": 20,
+      "date": "2026-12-18",
+      "title": "Day 20 — Mock Assessment Strategy",
+      "title_zh": "考前模拟与答题策略",
+      "handout": "lessons/Day_20_Handout.md",
+      "interaction": "lessons/Day_20_Interaction.json",
+      "quiz": "lessons/Day_20_Quiz.json",
+      "teacher_key": "teacher/Day_20_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "考前模拟与答题策略"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 模拟之前"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 时间管理"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 读题和计算"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 错题比得分重要"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 2696,
+      "images": 0
+    },
+    {
+      "id": "day-21",
+      "day": 21,
+      "date": "2026-12-19",
+      "title": "Day 21 — Final Review and Exam Readiness",
+      "title_zh": "考前最终复习与准备",
+      "handout": "lessons/Day_21_Handout.md",
+      "interaction": "lessons/Day_21_Interaction.json",
+      "quiz": "lessons/Day_21_Quiz.json",
+      "teacher_key": "teacher/Day_21_Answers.json",
+      "modules": [
+        {
+          "order": 1,
+          "heading": "考前最终复习与准备"
+        },
+        {
+          "order": 2,
+          "heading": "学习目标 Learning Objectives"
+        },
+        {
+          "order": 3,
+          "heading": "核心词汇 Key Vocabulary"
+        },
+        {
+          "order": 4,
+          "heading": "01 / 最后一次微观回忆"
+        },
+        {
+          "order": 5,
+          "heading": "02 / 最后一次宏观回忆"
+        },
+        {
+          "order": 6,
+          "heading": "03 / 最后一次理财回忆"
+        },
+        {
+          "order": 7,
+          "heading": "04 / 考试准备"
+        },
+        {
+          "order": 8,
+          "heading": "分步骤例题 Worked Examples"
+        },
+        {
+          "order": 9,
+          "heading": "常见错误 Common Mistakes"
+        },
+        {
+          "order": 10,
+          "heading": "本课总结 Lesson Summary"
+        },
+        {
+          "order": 11,
+          "heading": "随堂检测 Quick Check"
+        }
+      ],
+      "characters": 3036,
+      "images": 3
+    }
+  ]
+}
