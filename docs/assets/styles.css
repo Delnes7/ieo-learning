@@ -484,12 +484,30 @@ details p { color: var(--ink); margin-top: 5px; }
 .original-formula math { font-size: 1.12em; vertical-align: middle; }
 .original-figure { width: min(100%, 340px); margin: 14px auto; }
 .original-figure svg { display: block; }
+.lesson-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.lesson-card { min-width: 0; padding: 16px; border-radius: 12px; background: #f4f1f9; }
+.original-lesson .lesson-card p { margin: 6px 0; }
+.demand-directions .lesson-card { text-align: center; font-weight: 700; font-size: 1.1rem; }
+.direction-up { color: #a95100; }
+.direction-down { color: #245caa; }
+.lesson-arrow, .chain-arrow { color: #625b6c; line-height: 1.3; font-size: 1.35rem; }
+.reasoning-chain { margin: 16px auto 22px; text-align: center; max-width: 560px; padding: 14px 16px; border-radius: 12px; background: #f7f5fb; }
+.chain-step span { display: block; }
+.chain-step { line-height: 1.55; }
+.chain-arrow { margin: 3px 0; }
+@media screen and (max-width: 480px) {
+  .demand-directions .lesson-card { padding: 12px 6px; font-size: .85rem; }
+}
 @media print {
   .original-lesson h2 { font-size: 15pt; margin-bottom: 6pt; }
   .original-lesson h3 { margin-top: 8pt; }
   .original-lesson p, .original-lesson ul, .original-lesson ol { margin: 4pt 0; }
   .original-figure { width: 43%; break-inside: avoid; margin: 5pt auto; }
   .original-formula { padding: 4pt; margin: 4pt 0; font-size: 10.5pt; break-inside: avoid; }
+  .lesson-comparison, .reasoning-chain { margin: 6pt 0; break-inside: avoid; }
+  .lesson-card, .reasoning-chain { padding: 6pt; }
+  .demand-directions .lesson-card { font-size: 10pt; }
+  .lesson-arrow, .chain-arrow { font-size: 11pt; }
 }
 .expanded-explanation { margin-top: 10px; line-height: 1.8; }
 @media print { .expanded-explanation { margin-top: 5pt; line-height: 1.45; } }

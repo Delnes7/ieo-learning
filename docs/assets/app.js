@@ -114,7 +114,7 @@ async function downloadLessonPdf(button) {
   try {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
-    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}`);
+    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=20261129-layout`);
     if (!response.ok) throw new Error("Download unavailable");
     const blob = await response.blob();
     if (syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) return;
