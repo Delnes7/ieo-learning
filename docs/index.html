@@ -16,6 +16,7 @@
   <script src="assets/vendor/supabase-2.119.2.js" defer></script>
   <script src="assets/study-sync.js" defer></script>
   <script src="assets/account.js" defer></script>
+  <script src="assets/worksheet.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">ieo<span>.</span></span><span>IEO Learning Hub<small>Junior-HL</small></span></a>
-      <nav aria-label="主导航">
+      <nav id="study-nav" aria-label="主导航" hidden>
         <a href="#home" data-nav="home">学习台</a>
         <a href="#schedule" data-nav="schedule">22 天计划</a>
         <a href="#lesson" data-nav="lesson">互动讲义</a>
@@ -36,7 +37,7 @@
     </div>
   </header>
   <main id="content" class="shell" tabindex="-1"></main>
-  <footer class="site-footer"><span>IEO Learning Hub</span><span id="study-sync-status">访客进度只保存在本机</span></footer>
-  <noscript>请启用 JavaScript 以使用互动讲义。<a href="pdf/lesson-01-ped.pdf">下载 Lesson 01 PDF</a></noscript>
+  <footer class="site-footer"><span>IEO Learning Hub</span><span id="study-sync-status">请登录后学习</span></footer>
+  <noscript>请启用 JavaScript 以登录学习。</noscript>
 </body>
 </html>

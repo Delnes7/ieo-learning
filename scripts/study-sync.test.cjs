@@ -5,7 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname,"../docs/assets/study-sync.js"),"utf8");
-const studyFromEvents = vm.runInNewContext(source + "\nstudyFromEvents");
+const {studyFromEvents,canUseLesson} = vm.runInNewContext(source + "\n({studyFromEvents,canUseLesson})");
 const quizzes = {practice:{questions:[{answer:2},{answer:1}]}};
 function event(event_id,minute,kind,item,value) {
   return {
@@ -34,4 +34,16 @@ test("A delayed first attempt is preserved without restoring questions since cor
   assert.equal(result.state.attempts.practice.score,2);
   assert.equal(Object.keys(result.state.errors).length,0);
   assert.deepEqual(Array.from(result.submissions,entry => entry.score),[1,2]);
+});
+
+test("Only verified accounts and the matching lesson release can open a lesson", () => {
+  const releases = [{student_id:"student",lesson_id:1,unlocked:true}];
+  const student = {user:{id:"student"},isStudent:true,isTeacher:false,accessChecked:true,releases};
+  assert.equal(canUseLesson({...student,user:null}),false);
+  assert.equal(canUseLesson({...student,accessChecked:false}),false);
+  assert.equal(canUseLesson({...student,releases:[]}),false);
+  assert.equal(canUseLesson({...student,user:{id:"other"}}),false);
+  assert.equal(canUseLesson(student,2),false);
+  assert.equal(canUseLesson(student),true);
+  assert.equal(canUseLesson({...student,isStudent:false,isTeacher:true,releases:[]}),true);
 });

@@ -2,8 +2,8 @@ const path = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
-const site = path.resolve(__dirname,"../docs");
-const source = process.env.IEO_PREVIEW_URL || pathToFileURL(path.join(site,"index.html")).href;
+const source = pathToFileURL(path.join(__dirname,"print-layout.html")).href;
+const output = path.resolve(__dirname,"../materials/lesson-01");
 const title = '<span style="font-size:9px;color:#594c68;font-family:Arial,sans-serif">IEO Learning Hub / JUNIOR-HL</span>';
 const pageNumber = '<span style="font-size:9px;color:#594c68;font-family:Arial,sans-serif"><span class="pageNumber"></span> / <span class="totalPages"></span></span>';
 
@@ -20,7 +20,7 @@ async function main() {
       await page.locator(`#content[data-view="${view}"] h1`).waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.pdf({
-        path: path.join(site,"pdf",file),
+        path: path.join(output,file),
         format: "A4",
         printBackground: true,
         displayHeaderFooter: true,

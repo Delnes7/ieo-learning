@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>IEO Learning Hub · 打印版</title>
+  <link rel="stylesheet" href="../docs/assets/styles.css">
+</head>
+<body class="document-view">
+  <main id="content" class="shell"></main>
+  <script src="../docs/assets/practice.js"></script>
+  <script src="../docs/assets/course.js"></script>
+  <script src="../docs/assets/lesson.js"></script>
+  <script src="../docs/assets/charts.js"></script>
+  <script src="../docs/assets/worksheet.js"></script>
+  <script>
+    const sheet = document.getElementById("content");
+    function renderPrintLayout() {
+      const answers = location.hash === "#answers";
+      sheet.dataset.view = answers ? "answers" : "print";
+      sheet.innerHTML = answers ? printAnswers() : lessonHeader() + chapterNotes() + printQuestions();
+      if (!answers) setupLessonCharts();
+    }
+    window.addEventListener("hashchange",renderPrintLayout);
+    renderPrintLayout();
+  </script>
+</body>
+</html>

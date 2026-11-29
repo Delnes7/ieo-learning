@@ -400,3 +400,16 @@ details p { color: var(--ink); margin-top: 5px; }
   .teacher-stats div { padding: 7px; overflow-wrap: anywhere; }
   .teacher-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+.locked-roadmap { margin-top: 24px; }
+.teacher-access {
+  margin-top: 16px;
+  padding: 12px;
+  background: #fbfaff;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.teacher-access ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.teacher-access li, .teacher-access li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.teacher-access li { justify-content: space-between; }
+.teacher-access li + li { margin-top: 8px; }

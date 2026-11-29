@@ -28,21 +28,24 @@ function accountEmail(login) {
 
 
 function syncDescription(info) {
-  if (info.status === "unavailable") return location.protocol === "file:" ? "离线文件 · 进度只保存在本机" : "云端登录暂不可用";
-  if (!info.user) return info.status === "loading" ? "正在检查登录状态…" : "访客进度只保存在本机";
+  if (info.status === "unavailable") return "请打开线上网站登录。";
+  if (!info.user) return info.status === "loading" ? "正在检查登录状态…" : "请登录后学习";
   if (!info.usableStorage && info.queued) return "浏览器无法保存待同步记录，请保持本页打开";
   if (info.status === "offline") return info.queued ? `离线 · ${info.queued} 条待同步` : "离线";
   if (info.status === "syncing" || info.status === "loading") return "正在同步…";
   if (info.status === "error") return info.queued ? `同步失败 · 已保留 ${info.queued} 条待同步记录` : "同步暂未成功，可重试";
   if (!info.isStudent && !info.isTeacher) return "账号已登录 · 等待开通学习关系";
+  if (info.isStudent && !info.isTeacher && !canUseLesson(info)) {
+    return info.queued ? `课程待解锁 · ${info.queued} 条记录已保留` : "课程待老师解锁";
+  }
   return info.queued ? `还有 ${info.queued} 条待同步记录` :
     info.lastSync ? `最近同步 ${studyDateText(info.lastSync)}` : "等待首次同步";
 }
 
 function accountPage(info) {
   const description = info.isTeacher ? "打开教师端，查看与你绑定的学生记录。" : info.user ?
-    "在其他设备登录同一学生账号即可继续学习。" : "登录后，学习目标、已提交的练习和课程完成状态会跨设备同步。";
-  const heading = introHeading("学习账号","YOUR ACCOUNT",description);
+    "在其他设备登录同一学生账号即可继续学习。" : "登录后，可学习老师已解锁的课程。";
+  const heading = introHeading(info.user ? "学习账号" : "登录学习",info.user ? "YOUR ACCOUNT" : "IEO LEARNING HUB",description);
   if (info.user) {
     const email = info.user.email || "";
     const name = escapeAccountText(email.endsWith("@" + studentAliasDomain) ? email.split("@")[0] : email || "已登录");
@@ -71,9 +74,9 @@ function accountPage(info) {
 }
 
 function teacherPage(info) {
-  const heading = introHeading("教师端","STUDENT PROGRESS",info.isTeacher ? "查看学生已同步的学习目标、作业和错题。" : "");
+  const heading = introHeading("教师端","STUDENT PROGRESS",info.isTeacher ? "管理课程解锁，查看学习进度、作业和错题。" : "");
   if (!info.isTeacher) {
-    return `${heading}<section class="account-card"><p>${info.user ? "该账号尚未绑定学生。" : "请用教师账号登录。"} </p><a class="button secondary" href="#account">学习账号</a></section>`;
+    return `${heading}<section class="account-card"><p>${info.user ? "教师端仅供教师账号使用。" : "请用教师账号登录。"} </p><a class="button secondary" href="#account">学习账号</a></section>`;
   }
   const allStudents = info.links.filter(link => link.teacher_id === info.user.id);
   function studentCard(link) {
@@ -88,8 +91,15 @@ function teacherPage(info) {
     }
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const recent = submissions.slice(-8).reverse();
+    const courses = publishedLessons.map(lessonId => {
+      const unlocked = info.releases.some(release => release.teacher_id === info.user.id &&
+        release.student_id === link.student_id && release.lesson_id === lessonId && release.unlocked);
+      return `<li><div><strong>第 ${lessonId} 课 · ${calendar[lessonId-1][0]}</strong><span class="tag ${unlocked ? "green" : "lilac"}">${unlocked ? "已解锁" : "已锁定"}</span></div>
+        <button type="button" class="button ${unlocked ? "secondary" : "primary"} small" data-access-student="${escapeAccountText(link.student_id)}" data-access-lesson="${lessonId}" data-unlocked="${unlocked}">${unlocked ? "锁定" : "解锁"}第 ${lessonId} 课</button></li>`;
+    }).join("");
     return `<section class="teacher-card">
       <div class="student-heading"><div><h2>${escapeAccountText(link.student_label)}</h2><p>${last ? `最近活动 ${studyDateText(last)}` : "还没有学习记录"}</p></div><span class="tag lilac">第 1 课</span></div>
+      <section class="teacher-access"><h3>课程解锁</h3><ul>${courses}</ul><p class="account-feedback" data-access-feedback role="status"></p></section>
       <div class="teacher-stats">
         <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>
         <div><span>已掌握目标</span><strong>${progress.goals.length} / ${objectives.length}</strong></div>
@@ -155,4 +165,24 @@ function setupAccountControls(sync) {
     }
   });
   document.getElementById("sync-now")?.addEventListener("click",() => sync.refresh());
+  document.querySelectorAll("[data-access-student]").forEach(button => {
+    button.addEventListener("click",async () => {
+      const {accessStudent,accessLesson,unlocked} = button.dataset;
+      const updateFeedback = message => {
+        const current = document.querySelector(`[data-access-student="${accessStudent}"][data-access-lesson="${accessLesson}"]`);
+        current?.closest(".teacher-access").querySelector("[data-access-feedback]").replaceChildren(message);
+        if (current && current !== button && document.activeElement === document.body) current.focus({preventScroll:true});
+      };
+      button.disabled = true;
+      updateFeedback("正在更新课程权限…");
+      try {
+        const {error} = await sync.setLessonAccess(accessStudent,Number(accessLesson),unlocked !== "true");
+        updateFeedback(error ? "权限更新失败，请刷新后重试。" : "课程权限已更新。");
+      } catch {
+        updateFeedback("权限更新失败，请检查网络后重试。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
 }

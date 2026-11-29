@@ -1,6 +1,16 @@
 const studyEventColumns = "student_id,event_id,lesson_id,kind,item,checked,answers,occurred_at,recorded_at";
 const studyLesson = 1;
 
+function lessonUnlocked(releases,studentId,lessonId) {
+  return releases.some(release => release.student_id === studentId &&
+    release.lesson_id === lessonId && release.unlocked);
+}
+
+function canUseLesson(info,lessonId = studyLesson) {
+  return Boolean(info.user && info.accessChecked &&
+    (info.isTeacher || (info.isStudent && lessonUnlocked(info.releases,info.user.id,lessonId))));
+}
+
 function emptyStudy() {
   return {goals:[], attempts:{}, drafts:{}, errors:{}, completed:false};
 }
@@ -59,6 +69,8 @@ function createStudySync(client, notify, options = {}) {
   let account = null;
   let remote = [];
   let links = [];
+  let releases = [];
+  let accessChecked = false;
   let status = client ? "loading" : "unavailable";
   let lastSync = null;
   let pendingRun = null;
@@ -105,10 +117,10 @@ function createStudySync(client, notify, options = {}) {
     const rows = new Map(remote.map(event => [event.event_id,event]));
     for (const event of queued) if (!rows.has(event.event_id)) rows.set(event.event_id,event);
     return {
-      user, links, status, lastSync, usableStorage,
+      user, links, releases, accessChecked, status, lastSync, usableStorage,
       events:[...rows.values()], queued:queued.length,
-      isTeacher:Boolean(user && links.some(link => link.teacher_id === user.id)),
-      isStudent:Boolean(user && links.some(link => link.student_id === user.id))
+      isTeacher:Boolean(user && accessChecked && links.some(link => link.teacher_id === user.id)),
+      isStudent:Boolean(user && accessChecked && links.some(link => link.student_id === user.id))
     };
   }
   function emit() { notify(snapshot()); }
@@ -126,11 +138,12 @@ function createStudySync(client, notify, options = {}) {
     }
   }
 
-  function refresh() {
+  function refresh({repeat = false} = {}) {
     if (!client || !account) return Promise.resolve();
     if (pendingRun) {
+      if (!repeat) return pendingRun;
       rerun = true;
-      return pendingRun;
+      return pendingRun.then(() => pendingRun);
     }
     if (!isOnline()) {
       status = "offline";
@@ -143,14 +156,20 @@ function createStudySync(client, notify, options = {}) {
       status = "syncing";
       emit();
       try {
-        const {data,error} = await client.from("ieo_teacher_students")
-          .select("teacher_id,student_id,student_label");
+        const [roster,access] = await Promise.all([
+          client.from("ieo_teacher_students").select("teacher_id,student_id,student_label"),
+          client.from("ieo_lesson_access").select("teacher_id,student_id,lesson_id,unlocked")
+        ]);
         if (account !== current) return;
-        if (error) throw error;
-        links = data;
+        if (roster.error || access.error) throw roster.error ?? access.error;
+        links = roster.data;
+        releases = access.data;
+        accessChecked = true;
+        emit();
         const queued = queue(id);
-        for (let start=0; start<queued.length && links.some(link => link.student_id === id); start+=100) {
-          const {error:writeError} = await client.from("ieo_study_events").upsert(queued.slice(start,start+100),{
+        const allowed = queued.filter(event => lessonUnlocked(releases,id,event.lesson_id));
+        for (let start=0; start<allowed.length; start+=100) {
+          const {error:writeError} = await client.from("ieo_study_events").upsert(allowed.slice(start,start+100),{
             onConflict:"student_id,event_id",ignoreDuplicates:true
           });
           if (account !== current) return;
@@ -167,11 +186,12 @@ function createStudySync(client, notify, options = {}) {
         const students = links.filter(link => link.teacher_id === id).map(link => link.student_id);
         const confidential = students.some(student => student !== id);
         if (!confidential) {
-          write(accountKey(id,"snapshot"),{links,events:rows,lastSync});
+          write(accountKey(id,"snapshot"),{events:rows,lastSync});
         } else {
           remove(accountKey(id,"snapshot"));
         }
         status = "ready";
+        return true;
       } catch {
         if (account === current) status = isOnline() ? "error" : "offline";
       } finally {
@@ -193,23 +213,25 @@ function createStudySync(client, notify, options = {}) {
     user = nextUser;
     account = user ? {id:user.id} : null;
     const saved = user ? read(accountKey(user.id,"snapshot"),{}) : {};
-    links = saved.links ?? [];
+    links = [];
+    releases = [];
+    accessChecked = false;
     remote = saved.events ?? [];
     lastSync = saved.lastSync ?? null;
     lastEventTime = 0;
     status = user ? "loading" : "guest";
     emit();
-    refresh();
+    refresh({repeat:true});
   }
   function record(kind,item,value) {
-    if (!user || !links.some(link => link.student_id === user.id)) return;
+    if (!user || !accessChecked || !lessonUnlocked(releases,user.id,studyLesson)) return;
     lastEventTime = Math.max(clock(),lastEventTime+1);
     const event = {student_id:user.id,event_id:makeId(),lesson_id:studyLesson,kind,item,
       checked:kind === "attempt" ? null : value,answers:kind === "attempt" ? value : null,
       occurred_at:new Date(lastEventTime).toISOString()};
     write(accountKey(user.id,`event:${event.event_id}`),event);
     emit();
-    refresh();
+    refresh({repeat:true});
   }
 
   return {
@@ -224,6 +246,13 @@ function createStudySync(client, notify, options = {}) {
     signIn(email,password) { return client.auth.signInWithPassword({email,password}); },
     signOut() { return client.auth.signOut({scope:"local"}); },
     changePassword(password) { return client.auth.updateUser({password}); },
+    async setLessonAccess(studentId,lessonId,unlocked) {
+      const {error} = await client.rpc("ieo_set_lesson_access",{
+        p_student_id:studentId,p_lesson_id:lessonId,p_unlocked:unlocked
+      });
+      if (!error) await refresh({repeat:true});
+      return {error};
+    },
     readDrafts(id) { return read(accountKey(id,"drafts"),{}); },
     writeDrafts(id,drafts) { write(accountKey(id,"drafts"),drafts); }
   };
