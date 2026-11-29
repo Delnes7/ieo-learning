@@ -35,7 +35,7 @@ function syncDescription(info) {
   if (info.status === "syncing" || info.status === "loading") return "正在同步…";
   if (info.status === "error") return info.queued ? `同步失败 · 已保留 ${info.queued} 条待同步记录` : "同步暂未成功，可重试";
   if (!info.isStudent && !info.isTeacher) return "账号已登录 · 等待开通学习关系";
-  if (info.isStudent && !info.isTeacher && !canUseLesson(info)) {
+  if (info.isStudent && !info.isTeacher && !publishedLessons.some(id => canUseLesson(info,id))) {
     return info.queued ? `课程待解锁 · ${info.queued} 条记录已保留` : "课程待老师解锁";
   }
   return info.queued ? `还有 ${info.queued} 条待同步记录` :
@@ -73,11 +73,39 @@ function accountPage(info) {
     <p class="account-status" data-account-status></p><p id="account-feedback" class="account-feedback" role="status"></p></section>`;
 }
 
-function teacherPage(info) {
-  const heading = introHeading("教师端","STUDENT PROGRESS",info.isTeacher ? "管理课程解锁，查看学习进度、作业和错题。" : "");
+function teacherMaterials() {
+  const rows = calendar.map(([title,en,mode],index) => {
+    const day = index + 1;
+    const material = lessonMaterials[day];
+    const status = material ? "可预览" : mode === "比赛" ? "比赛日程" : "资料待制作";
+    const actions = material ? `<div class="actions">
+      <a class="button primary small" href="${material.notes}">互动讲义</a>
+      ${material.activities.map(([label,href]) => `<a class="button secondary small" href="${href}">${label}</a>`).join("")}
+      ${material.files.map(file => pdfButton(file,"secondary small")).join("")}
+    </div><p class="account-feedback" data-download-feedback role="status"></p>` : "";
+    return `<li class="teacher-material-row">
+      <div class="material-heading"><span class="day-number">${dayNumber(day)}</span>
+        <div class="day-name"><strong>${title}</strong><small lang="en">${en}</small></div>
+        <span class="day-date">${dateFor(day)}</span><span class="tag ${material ? "green" : "lilac"}">${status}</span>
+      </div>${actions}
+    </li>`;
+  }).join("");
+  return `<ol class="teacher-material-list course-list" aria-label="22 天备课资料">${rows}</ol>`;
+}
+
+function teacherPage(info,{materials = false} = {}) {
+  const detail = info.isTeacher ? (materials
+    ? "教师可以直接预览所有已制作的讲义、练习和 PDF。"
+    : "管理课程解锁，查看学习进度、作业和错题。") : "";
+  const heading = introHeading(materials ? "备课资料" : "教师端",materials ? "COURSE MATERIALS" : "STUDENT PROGRESS",detail);
   if (!info.isTeacher) {
-    return `${heading}<section class="account-card"><p>${info.user ? "教师端仅供教师账号使用。" : "请用教师账号登录。"} </p><a class="button secondary" href="#account">学习账号</a></section>`;
+    return `${heading}<section class="account-card"><p>教师端仅供教师账号使用。</p><a class="button secondary" href="#account">学习账号</a></section>`;
   }
+  const nav = `<nav class="phase-links" aria-label="教师端导航">
+    <a class="button ${materials ? "secondary" : "primary"} small" href="#teacher" ${materials ? "" : 'aria-current="page"'}>学生进度</a>
+    <a class="button ${materials ? "primary" : "secondary"} small" href="#teacher/materials" ${materials ? 'aria-current="page"' : ""}>备课资料</a>
+  </nav>`;
+  if (materials) return heading + nav + teacherMaterials();
   const allStudents = info.links.filter(link => link.teacher_id === info.user.id);
   function studentCard(link) {
     const events = info.events.filter(event => event.student_id === link.student_id);
@@ -87,10 +115,25 @@ function teacherPage(info) {
     const byTopic = new Map();
     for (const {key,index} of Object.values(progress.errors)) {
       const topic = quizTopics[key]?.[index];
-      if (topic) byTopic.set(topic,(byTopic.get(topic) ?? 0)+1);
+      if (topic) byTopic.set(topicNames[topic],(byTopic.get(topicNames[topic]) ?? 0)+1);
     }
-    const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const recent = submissions.slice(-8).reverse();
+    const courseProgress = publishedLessons.map(id => {
+      const groups = id === studyLesson ? quizzes : packAssessments(id);
+      const progress = studyFromEvents(events,groups,id).state;
+      if (id !== studyLesson) {
+        for (const {key,index} of Object.values(progress.errors)) {
+          const question = groups[key].questions[index];
+          const day = question.source <= 17 ? question.source : id;
+          const topic = calendar[day-1][0];
+          byTopic.set(topic,(byTopic.get(topic) ?? 0)+1);
+        }
+      }
+      const status = progress.completed ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
+      const score = key => progress.attempts[key] ? `${progress.attempts[key].score} / ${groups[key].questions.length}` : "未提交";
+      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score("homework")];
+    });
+    const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const courses = publishedLessons.map(lessonId => {
       const unlocked = info.releases.some(release => release.teacher_id === info.user.id &&
         release.student_id === link.student_id && release.lesson_id === lessonId && release.unlocked);
@@ -107,12 +150,14 @@ function teacherPage(info) {
       </div>
       <div class="teacher-grid">
         <div><h3>最新成绩</h3><ul class="teacher-list">${Object.entries(quizzes).map(([key,group]) => `<li><span>${group.name}</span><strong>${progress.attempts[key] ? `${progress.attempts[key].score} / ${group.questions.length}` : "未提交"}</strong></li>`).join("")}</ul></div>
-        <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topicNames[topic]}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
+        <div><h3>优先复习</h3>${ranks.length ? `<ul class="teacher-list">${ranks.map(([topic,count])=>`<li><span>${topic}</span><strong>${count} 道错题</strong></li>`).join("")}</ul>` : '<p class="muted">当前没有待复习错题。</p>'}</div>
       </div>
+      <details class="pack-teacher-progress"><summary>各课进度与测验成绩</summary>
+        ${table(["课程","进度","课前测","练习／模拟","作业"],courseProgress)}</details>
       ${recent.length ? `<details class="teacher-recent"><summary>最近提交</summary><ul class="teacher-list">${recent.map(attempt=>`<li><span>${quizzes[attempt.key].name} · ${studyDateText(attempt.submittedAt)}</span><strong>${attempt.score} / ${quizzes[attempt.key].questions.length}</strong></li>`).join("")}</ul></details>` : ""}
     </section>`;
   }
-  return `${heading}<div class="teacher-toolbar"><button class="button secondary small" id="sync-now" type="button">刷新进度</button><span data-account-status></span></div>${allStudents.map(studentCard).join("")}`;
+  return `${heading}${nav}<div class="teacher-toolbar"><button class="button secondary small" id="sync-now" type="button">刷新进度</button><span data-account-status></span></div>${allStudents.map(studentCard).join("")}`;
 }
 
 function setupAccountControls(sync) {

@@ -19,12 +19,12 @@ function compareStudyEvents(a,b) {
   return Date.parse(a.occurred_at) - Date.parse(b.occurred_at) || a.event_id.localeCompare(b.event_id);
 }
 
-function studyFromEvents(events, quizGroups) {
+function studyFromEvents(events, quizGroups, lessonId = studyLesson) {
   const state = emptyStudy();
   const goals = new Set();
   const submissions = [];
   for (const event of [...events].sort(compareStudyEvents)) {
-    if (event.lesson_id !== studyLesson) continue;
+    if (event.lesson_id !== lessonId) continue;
     if (event.kind === "goal") {
       if (event.checked) goals.add(Number(event.item));
       else goals.delete(Number(event.item));
@@ -223,10 +223,10 @@ function createStudySync(client, notify, options = {}) {
     emit();
     refresh({repeat:true});
   }
-  function record(kind,item,value) {
-    if (!user || !accessChecked || !lessonUnlocked(releases,user.id,studyLesson)) return;
+  function record(kind,item,value,lessonId = studyLesson) {
+    if (!user || !accessChecked || !lessonUnlocked(releases,user.id,lessonId)) return;
     lastEventTime = Math.max(clock(),lastEventTime+1);
-    const event = {student_id:user.id,event_id:makeId(),lesson_id:studyLesson,kind,item,
+    const event = {student_id:user.id,event_id:makeId(),lesson_id:lessonId,kind,item,
       checked:kind === "attempt" ? null : value,answers:kind === "attempt" ? value : null,
       occurred_at:new Date(lastEventTime).toISOString()};
     write(accountKey(user.id,`event:${event.event_id}`),event);
@@ -253,7 +253,11 @@ function createStudySync(client, notify, options = {}) {
       if (!error) await refresh({repeat:true});
       return {error};
     },
-    readDrafts(id) { return read(accountKey(id,"drafts"),{}); },
-    writeDrafts(id,drafts) { write(accountKey(id,"drafts"),drafts); }
+    readDrafts(id,lessonId = studyLesson) {
+      return read(accountKey(id,lessonId === studyLesson ? "drafts" : `drafts:${lessonId}`),{});
+    },
+    writeDrafts(id,drafts,lessonId = studyLesson) {
+      write(accountKey(id,lessonId === studyLesson ? "drafts" : `drafts:${lessonId}`),drafts);
+    }
   };
 }

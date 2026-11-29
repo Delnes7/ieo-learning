@@ -1,0 +1,72 @@
+const lessonPacks = {};
+const assessmentCache = new Map();
+const paired = text => text.trim().split("~").map(part => part.trim());
+const lines = text => text.trim().split("\n").map(line => line.trim()).filter(Boolean);
+
+function readPackQuestion(id,line) {
+  const [question,correct,wrong1,wrong2,wrong3,explanation,hint] = line.split("|").map(paired);
+  return {en:question[0],zh:question[1],options:[correct,wrong1,wrong2,wrong3],answer:0,
+    explanation:explanation.join(" / "),hint:hint?.[1] || "先用本课的定义或公式排除一个选项。",source:id};
+}
+
+function registerPack(id,lesson,questions) {
+  const [goal,terms,teacher,...blocks] = lesson.trim().split(/\n\s*\n/);
+  const bank = lines(questions).map(line=>readPackQuestion(id,line));
+  lessonPacks[id] = {
+    id,goals:lines(goal).map(paired),terms:lines(terms).map(paired),teacher:lines(teacher).map(paired),
+    sections:blocks.map(block => {const [title,...body] = lines(block).map(paired); return {title,body};}),bank
+  };
+}
+
+const videoAssignments = {
+  7:["EconplusDal · Marginal and Average Cost Curves","https://www.youtube.com/watch?v=NCHQCLiZp-4","先根据讲义写出固定成本与可变成本，再用视频复习平均成本与边际成本。"],
+  8:["EconplusDal · Economies and Diseconomies of Scale","https://www.youtube.com/watch?v=fXSL39eKksA","记录两种内部规模经济及一种规模不经济。"],
+  14:["EconplusDal · Macroeconomics Year 1","https://www.econplusdal.com/videos/","在宏观课程中选 Fiscal Policy 与 Monetary Policy，分别写出一种政策工具。"],
+  15:["Khan Academy · Balancing a budget","https://www.khanacademy.org/college-careers-more/financial-literacy/xa6995ea67a8e9fdd%3Abudgeting-and-saving/xa6995ea67a8e9fdd%3Abudgeting/v/balancing-a-budget-fin-lit","记录一个收入减少时调整预算的方法。"],
+  21:["EconplusDal · Demand/Supply, Elasticity and Price Control Diagrams","https://www.econplusdal.com/videos/#diagram-videos","按今天错题选一段对应图像视频，再合上视频重画。"]
+};
+
+function rotateQuestion(question,position) {
+  const shift = (question.source * 3 + position * 7) % 4;
+  return {...question,options:[...question.options.slice(shift),...question.options.slice(0,shift)],answer:((question.answer ?? 0)-shift+4)%4};
+}
+
+function packAssessments(id) {
+  if (assessmentCache.has(id)) return assessmentCache.get(id);
+  const {bank,assessment} = lessonPacks[id];
+  const baseReview = lessonPacks[id-1]?.bank ?? bank;
+  const earlierReview = lessonPacks[Math.max(2,id-2)]?.bank ?? bank;
+  const priorWarmup = id===2 ? initialPackWarmup : [
+    baseReview[0],baseReview[1],earlierReview[2] ?? earlierReview[0]
+  ];
+  const previousDayOne = [...quizzes.homework.questions,...quizzes.practice.questions].map(question => ({...question,source:1}));
+  const spiral = [...(lessonPacks[id-1]?.bank.slice(3) ?? previousDayOne),...previousDayOne];
+  const groups = assessment ?? {
+    warmup:priorWarmup,
+    practice:bank.slice(0,5),
+    homework:[...bank.slice(5),...spiral].slice(0,10)
+  };
+  const result = Object.fromEntries(Object.entries(groups).map(([key,questions])=>{
+    const names = {warmup:["课前测","Pre-class check","5–8 分钟"],practice:[calendar[id-1][2]==="自学"?"自学练习":"课堂练习","Practice","10–15 分钟"],homework:["课后作业","Homework","15–20 分钟"]};
+    if (id===20 && key==="practice") names.practice = ["完整模拟考试","Full practice mock","45 分钟"];
+    if (id===21 && key==="practice") names.practice = ["计时复盘模拟","Timed review practice","25 分钟"];
+    if (id===22) {
+      names.warmup = ["赛前热身（可选）","Optional warm-up","5 分钟"];
+      names.practice = ["比赛流程自检","Exam-day check","5 分钟"];
+      names.homework = ["赛后复盘","Post-exam reflection","5 分钟"];
+    }
+    const [name,en,time] = names[key];
+    return [key,{name,en,time,questions:questions.map(rotateQuestion),timer:key==="practice"?({20:45,21:25}[id]??0):0,
+      intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":"先完成整组再查看解析。"}];
+  }));
+  assessmentCache.set(id,result);
+  return result;
+}
+
+function practiceQuestion(source,key) { return lessonPacks[source].bank[key]; }
+
+const initialPackWarmup = [
+  {source:1,en:"What does demand elasticity measure?",zh:"需求弹性度量的是什么？",options:[["Responsiveness","反应程度"],["A price level","单一价格水平"],["Total cost","总成本"],["Units of currency","货币单位"]],explanation:"弹性是百分比变化之比，度量反应程度。",hint:"想想价格、收入与购买量的关系。"},
+  {source:1,en:"Which change moves along an unchanged demand curve?",zh:"哪项变化引起沿原需求曲线移动？",options:[["Its own price","商品自身价格"],["Income","收入"],["Tastes","偏好"],["Population","人口"]],explanation:"商品自身价格变化引起需求量变动。",hint:"检查改变的是横纵轴变量还是背景条件。"},
+  {source:1,en:"Quantity falls 10% after a 5% own-price rise. What is signed PED?",zh:"自身价格上升 5%，需求量下降 10%，带符号的 PED 是多少？",options:[["−2",""],["2",""],["−0.5",""],["0.5",""]],explanation:"PED = −10% ÷ 5% = −2。",hint:"需求量的变化率放在分子。"}
+];

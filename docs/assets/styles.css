@@ -413,3 +413,52 @@ details p { color: var(--ink); margin-top: 5px; }
 .teacher-access li, .teacher-access li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .teacher-access li { justify-content: space-between; }
 .teacher-access li + li { margin-top: 8px; }
+
+.teacher-material-list { list-style: none; padding: 0; margin: 0; }
+.teacher-material-row { padding: 12px 16px; }
+.teacher-material-row + .teacher-material-row { border-top: 1px solid var(--border); }
+.material-heading {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) max-content max-content;
+  align-items: center;
+  gap: 6px 12px;
+}
+.teacher-material-row .actions { margin: 11px 0 2px 46px; }
+.teacher-material-row .account-feedback { margin-left: 46px; }
+@media (max-width: 560px) {
+  .teacher-material-row { padding-inline: 10px; }
+  .material-heading { grid-template-columns: 25px minmax(0,1fr) max-content; }
+  .material-heading .day-date { grid-column: 2 / 3; grid-row: 2; }
+  .material-heading .tag { grid-column: 3; grid-row: 1; }
+  .teacher-material-row .actions, .teacher-material-row .account-feedback { margin-left: 0; }
+}
+
+.pack-nav { margin: 16px 0; }
+.pack-steps { padding-left: 22px; }
+.pack-steps li + li { margin-top: 9px; }
+.pack-timer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.pack-timer output { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 750; }
+.pack-teacher-progress { margin-top: 18px; }
+.pack-teacher-progress table { font-variant-numeric: tabular-nums; }
+@media print {
+  .worksheet.pack-worksheet { break-before: auto; margin: 14pt 0; }
+  .pack-worksheet .question-print { margin-top: 5pt; line-height: 1.29; }
+  .pack-worksheet .question-print h3 { font-size: 10.3pt; }
+  .pack-worksheet .question-print h3 small { font-size: 9.6pt; }
+  .pack-worksheet .section-title { break-after: avoid; }
+  .pack-nav { display: none; }
+  #content:is([data-pack],[data-requested-pack]) .lesson-header { padding: 10pt 13pt; margin-bottom: 8pt; }
+  #content:is([data-pack],[data-requested-pack]) .lesson-section { margin-bottom: 8pt; }
+  #content:is([data-pack],[data-requested-pack]) .section-title { margin-bottom: 4pt; }
+  #content:is([data-pack],[data-requested-pack]) h2 { font-size: 14pt; }
+  #content:is([data-pack],[data-requested-pack]) .parallel + .parallel { margin-top: 4pt; }
+  #content:is([data-pack],[data-requested-pack]) .parallel span[lang=en] { margin-bottom: 1pt; }
+  #content:is([data-pack],[data-requested-pack]) .pack-steps { margin-block: 4pt; }
+  #content:is([data-pack],[data-requested-pack]) .pack-steps li + li { margin-top: 4pt; }
+  #content:is([data-pack],[data-requested-pack]) .answer-sheet li { break-inside: avoid; }
+  #experiment .tool-inputs { display: none; }
+  #experiment .plot { width: 60%; max-height: 105pt; object-fit: contain; break-inside: avoid; }
+  #experiment .result-grid { break-inside: avoid; }
+}
+.teacher-access ul { max-height: 315px; overflow-y: auto; }
+.pack-teacher-progress table td:not(:first-child), .pack-teacher-progress table th:not(:first-child) { white-space: nowrap; }

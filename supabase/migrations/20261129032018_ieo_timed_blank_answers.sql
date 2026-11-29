@@ -1,0 +1,22 @@
+alter table public.ieo_study_events drop constraint ieo_study_event_content;
+
+alter table public.ieo_study_events add constraint ieo_study_event_content check (
+  case kind
+    when 'goal' then item ~ '^[0-9]{1,2}$'
+      and (lesson_id <> 1 or item in ('0', '1', '2', '3', '4', '5', '6'))
+      and checked is not null and answers is null
+    when 'complete' then item = '' and checked is not null and answers is null
+    when 'attempt' then item in ('warmup', 'practice', 'homework')
+      and checked is null and answers is not null and array_ndims(answers) = 1
+      and case
+        when lesson_id in (20, 21) and item = 'practice'
+          then answers <@ array[-1,0,1,2,3]::smallint[]
+            and cardinality(answers) = case lesson_id when 20 then 30 when 21 then 16 end
+        when lesson_id = 1
+          then answers <@ array[0,1,2,3]::smallint[]
+            and cardinality(answers) = case item when 'warmup' then 3 when 'practice' then 6 when 'homework' then 10 end
+        else answers <@ array[0,1,2,3]::smallint[] and cardinality(answers) between 1 and 100
+      end
+    else false
+  end
+);

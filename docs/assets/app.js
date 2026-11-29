@@ -5,9 +5,11 @@ const phases = [
   {id:"finance", name:"个人理财", en:"Personal Finance", start:15, end:17},
   {id:"review-phase", name:"综合训练与比赛", en:"Review & Competition", start:18, end:22}
 ];
-const weekdays = "日一二三四五六";
 let state = emptyStudy();
 let previewStudy = emptyStudy();
+const packPreviews = new Map();
+let packSession = null;
+let stopQuizTimer = null;
 const cloudClient = location.protocol === "file:" || !window.supabase || typeof studyCloudConfig === "undefined"
   ? null : window.supabase.createClient(studyCloudConfig.url,studyCloudConfig.key,{auth:{detectSessionInUrl:false}});
 const sync = createStudySync(cloudClient,updateStudy,{prefix:"ieo-study-v2"});
@@ -21,7 +23,12 @@ function updateSyncLabels() {
   const status = syncDescription(syncInfo);
   document.getElementById("study-sync-status").textContent = status;
   content.querySelectorAll("[data-account-status]").forEach(element => { element.textContent = status; });
-  document.getElementById("study-nav").hidden = !(syncInfo.isStudent || syncInfo.isTeacher);
+  const studyNav = document.getElementById("study-nav");
+  studyNav.hidden = !(syncInfo.isStudent || syncInfo.isTeacher);
+  const requested = Number(content.dataset.requestedPack);
+  const nextLesson = requested && canUseLesson(syncInfo,requested) ? requested :
+    publishedLessons.find(id => canUseLesson(syncInfo,id));
+  studyNav.querySelector('[data-nav="lesson"]').href = nextLesson ? lessonMaterials[nextLesson].notes : "#schedule";
   document.getElementById("teacher-link").hidden = !syncInfo.isTeacher;
   document.getElementById("account-link").textContent = syncInfo.user ? "学习账号" : "登录";
 }
@@ -31,7 +38,10 @@ function updateStudy(next) {
   const previousState = state;
   const switched = previous.user?.id !== next.user?.id;
   syncInfo = next;
-  if (switched) previewStudy = emptyStudy();
+  if (switched) {
+    previewStudy = emptyStudy();
+    packPreviews.clear();
+  }
   if (next.isStudent) {
     const own = next.events.filter(event => event.student_id === next.user.id);
     state = {...studyFromEvents(own,quizzes).state,drafts:sync.readDrafts(next.user.id)};
@@ -43,16 +53,26 @@ function updateStudy(next) {
   const recordsChanged = JSON.stringify(previous.events) !== JSON.stringify(next.events);
   const rosterChanged = JSON.stringify(previous.links) !== JSON.stringify(next.links);
   const quizKey = content.dataset.quiz;
-  const accessChanged = canUseLesson(previous) !== canUseLesson(next);
+  const requestedId = Number(content.dataset.requestedPack || studyLesson);
+  const accessChanged = canUseLesson(previous,requestedId) !== canUseLesson(next,requestedId);
+  const oldPackState = packSession?.state;
+  if (packSession && !switched) packSession.state = packStudy(packSession.id);
   const releasesChanged = JSON.stringify(previous.releases) !== JSON.stringify(next.releases);
   if (switched || hasRoleChanged || accessChanged ||
       (view === "portal" && (previous.accessChecked !== next.accessChecked || previous.status !== next.status)) ||
       (view === "teacher" && (recordsChanged || rosterChanged || releasesChanged)) ||
+      ((view === "home" || view === "schedule") && releasesChanged) ||
+      (view === "pack" && packSession?.panel === "review" && JSON.stringify(oldPackState?.errors) !== JSON.stringify(packSession.state.errors)) ||
+      (view === "pack" && Object.hasOwn(packSession?.scope.groups ?? {},packSession?.panel) &&
+        !packSession.state.drafts[packSession.panel] &&
+        JSON.stringify(oldPackState?.attempts[packSession.panel]?.answers) !== JSON.stringify(packSession.state.attempts[packSession.panel]?.answers)) ||
       (view === "account" && !next.user && previous.status !== next.status) ||
       (["home","schedule","review"].includes(view) && JSON.stringify(previousState) !== JSON.stringify(state)) ||
       (view === "quiz" && !state.drafts[quizKey] &&
         JSON.stringify(previousState.attempts[quizKey]?.answers) !== JSON.stringify(state.attempts[quizKey]?.answers))) {
     render(true,false);
+  } else if (view === "pack" && packSession?.panel === "notes") {
+    updatePackProgress();
   } else if (view === "lesson" && canUseLesson(next)) {
     content.querySelectorAll('input[name="goal"]').forEach(input => {
       input.checked = state.goals.includes(Number(input.value));
@@ -65,30 +85,39 @@ function updateStudy(next) {
   updateSyncLabels();
 }
 
-const dayNumber = i => String(i).padStart(2,"0");
-const dateFor = i => {
-  const date = new Date(Date.UTC(2026,10,28+i));
-  return `${date.getUTCMonth()+1} 月 ${date.getUTCDate()} 日 · 周${weekdays[date.getUTCDay()]}`;
+const lessonMaterials = {
+  [studyLesson]: {
+    notes:"#lesson",
+    activities:Object.entries(quizzes).map(([key,group]) => [group.name,`#quiz/${key}`]),
+    files:["lesson-01-ped.pdf","lesson-01-answers.pdf"]
+  },
+  ...Object.fromEntries(Object.keys(lessonPacks).map(Number).map(id => [id,{
+    notes:packHref(id),
+    activities:Object.entries(packAssessments(id)).map(([key,group]) => [group.name,packHref(id,key)]),
+    files:[packFile(id,"handout"),packFile(id,"answers")]
+  }]))
 };
-const publishedLessons = [studyLesson];
+const publishedLessons = Object.keys(lessonMaterials).map(Number);
 const lessonViews = new Set(["lesson","quiz","review","print","answers"]);
-const pdfTitles = {"lesson-01-ped.pdf":"下载讲义 PDF","lesson-01-answers.pdf":"下载答案 PDF"};
-const pdfButton = (file,style = "secondary") => `<button type="button" class="button ${style}" data-pdf="${file}">${pdfTitles[file]}</button>`;
+const pdfLessons = new Map(publishedLessons.flatMap(id => lessonMaterials[id].files.map(file=>[file,id])));
+const pdfButton = (file,style = "secondary") => `<button type="button" class="button ${style}" data-pdf="${file}">${file.endsWith("-answers.pdf") ? "下载答案 PDF" : "下载讲义 PDF"}</button>`;
 
 async function downloadLessonPdf(button) {
   const file = button.dataset.pdf;
-  if (!Object.hasOwn(pdfTitles,file) || !canUseLesson(syncInfo)) return;
+  const id = pdfLessons.get(file);
+  if (!id || !canUseLesson(syncInfo,id)) return;
   const accountId = syncInfo.user.id;
   button.disabled = true;
-  const feedback = document.getElementById("pdf-feedback");
+  const feedback = button.closest(".teacher-material-row")?.querySelector("[data-download-feedback]") ??
+    document.getElementById("pdf-feedback");
   feedback.textContent = "正在检查课程权限并准备下载…";
   try {
     const verified = await sync.refresh();
-    if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo)) throw new Error("Download access unverified");
-    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-01/${file}`);
+    if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
+    const response = await fetch(`https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}`);
     if (!response.ok) throw new Error("Download unavailable");
     const blob = await response.blob();
-    if (syncInfo.user?.id !== accountId || !canUseLesson(syncInfo)) return;
+    if (syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -114,9 +143,9 @@ function calendarRows(start,end) {
     const text = `<span class="day-number">${dayNumber(day)}</span><span class="day-name"><strong>${zh}</strong><small lang="en">${en}</small></span><span class="day-date">${dateFor(day)}</span><span class="tag ${mode==="自学" ? "green" : "lilac"}">${mode}</span>`;
     const isPublished = publishedLessons.includes(day);
     const available = isPublished && canUseLesson(syncInfo,day);
-    const badge = available ? (syncInfo.isTeacher ? "预览" : state.completed ? "已完成" : "开始学习") :
+    const badge = available ? (syncInfo.isTeacher ? "预览" : (day === studyLesson ? state : packStudy(day)).completed ? "已完成" : "开始学习") :
       isPublished ? "待教师解锁" : day === 22 ? "比赛日程" : "计划";
-    return available ? `<a class="day-row available" href="#lesson">${text}<span class="row-link">${badge}</span></a>` :
+    return available ? `<a class="day-row available" href="${lessonMaterials[day].notes}">${text}<span class="row-link">${badge}</span></a>` :
       `<div class="day-row">${text}<span class="row-status">${badge}</span></div>`;
   }).join("");
 }
@@ -139,6 +168,12 @@ function portalStatus() {
 }
 
 function dashboard() {
+  const later = publishedLessons.filter(id => id!==studyLesson && canUseLesson(syncInfo,id));
+  const ready = later.length ? `<section class="roadmap locked-roadmap"><div class="title-row"><h2>${syncInfo.isTeacher?"后续课程":"已解锁课程"}</h2></div>
+    <div class="course-list">${later.map(id=>calendarRows(id,id)).join("")}</div></section>` : "";
+  if (!canUseLesson(syncInfo) && later.length) {
+    return introHeading("学习台","STUDY DASHBOARD","选择已解锁的课程继续学习。") + ready;
+  }
   if (!canUseLesson(syncInfo)) {
     return `${lockedLesson()}<section class="roadmap locked-roadmap"><div class="title-row"><h2>课程路线</h2></div>
       <div class="course-list">${calendarRows(1,4)}</div></section>`;
@@ -166,11 +201,11 @@ function dashboard() {
     </section>
     <section class="roadmap"><div class="title-row"><div><p class="eyebrow" lang="en">COURSE ROADMAP</p><h2>课程路线</h2></div><a class="button secondary small" href="#schedule">查看全部 22 天</a></div>
       <div class="course-list">${calendarRows(1,4)}</div>
-    </section>`;
+    </section>${ready}`;
 }
 
 function schedule() {
-  return `${introHeading("22 天备考计划","COURSE ROADMAP","2026 年 11 月 29 日至 12 月 20 日。已上线的课程由老师逐课开放。")}
+  return `${introHeading("22 天备考计划","COURSE ROADMAP","2026 年 11 月 29 日至 12 月 20 日。教师可预览全部资料，学生按解锁进度学习。")}
     <nav class="phase-links" aria-label="备考阶段">${phases.map(p => `<a class="button secondary small" href="#schedule/${p.id}">${p.name}</a>`).join("")}</nav>
     ${phases.map(p => `<section class="roadmap" id="${p.id}"><div class="title-row"><div><p class="eyebrow" lang="en">${p.en}</p><h2>${p.name}</h2></div><span class="tag lilac">Day ${dayNumber(p.start)}–${dayNumber(p.end)}</span></div><div class="course-list">${calendarRows(p.start,p.end)}</div></section>`).join("")}`;
 }
@@ -196,34 +231,42 @@ function explanation(q,selected) {
   return `${wrong ? `<p>所选答案 · ${wrong}</p>` : ""}<p>${q.explanation || q.options[q.answer][2]}</p>`;
 }
 
-function quiz(key) {
-  const {name,en,questions,intro,time} = quizzes[key];
-  const answers = state.drafts[key] || state.attempts[key]?.answers || [];
+const dayOneQuiz = {
+  groups:quizzes,state:() => state,notes:"#lesson",review:"#review",
+  quizHref:key => `#quiz/${key}`,save,record:(key,answers) => sync.record("attempt",key,answers)
+};
+
+function quiz(key,scope = dayOneQuiz) {
+  const {name,en,questions,intro,time,timer} = scope.groups[key];
+  const current = scope.state();
+  const answers = current.drafts[key] || current.attempts[key]?.answers || [];
   return `${introHeading(name,en,intro)}<div class="quiz-shell">
-    <div class="quiz-meta"><span class="tag green">${questions.length} 道单选题</span><span>${time}</span><a href="#lesson">返回讲义</a></div>
+    <div class="quiz-meta"><span class="tag green">${questions.length} 道单选题</span><span>${time}</span><a href="${scope.notes}">返回讲义</a></div>
+    ${timer ? `<div class="pack-timer"><button type="button" class="button primary" id="start-timer">开始计时</button><output id="quiz-countdown" aria-label="剩余时间">${timer}:00</output><span>到时自动交卷，未作答计 0 分。</span></div>` : ""}
     <div id="quiz-feedback" class="quiz-feedback" tabindex="-1" aria-live="polite"></div>
     <form id="quiz-form" novalidate>
       ${questions.map((q,i)=>`<div class="question-card"><fieldset id="question-${i}">
         <legend>${questionText(q,i)}</legend>
         <div class="options">${q.options.map((opt,j)=>`<label class="choice"><input name="q${i}" type="radio" value="${j}" ${answers[i]===j ? "checked" : ""}><span class="letter" aria-hidden="true">${letter(j)}</span><span>${optionText(opt)}</span></label>`).join("")}</div>
-        <details class="hint"><summary>查看提示</summary><p>${q.hint}</p></details>
+        ${timer ? "" : `<details class="hint"><summary>查看提示</summary><p>${q.hint}</p></details>`}
         <div class="question-feedback" id="feedback-${i}" hidden></div>
       </fieldset></div>`).join("")}
       <div class="actions quiz-submit"><button type="submit" class="button primary">提交并批改</button><button type="button" class="button secondary" id="retry-quiz">重新作答</button></div>
     </form></div>`;
 }
 
-function showResults(key,attempt,{focus=false}={}) {
+function showResults(key,attempt,{focus=false,scope=dayOneQuiz}={}) {
   const feedback = document.getElementById("quiz-feedback");
+  const {questions} = scope.groups[key];
   feedback.className = "quiz-feedback scored";
-  feedback.innerHTML = `<strong>本次得分 ${attempt.score} / ${quizzes[key].questions.length}</strong><span>查看逐题解析，或打开<a href="#review">错题本</a>。</span>`;
-  quizzes[key].questions.forEach((q,i) => {
+  feedback.innerHTML = `<strong>本次得分 ${attempt.score} / ${questions.length}</strong><span>查看逐题解析，或打开<a href="${scope.review}">错题本</a>。</span>`;
+  questions.forEach((q,i) => {
     const answer = attempt.answers[i];
     const block = document.getElementById(`feedback-${i}`);
     const correct = answer===q.answer;
     block.hidden = false;
     block.className = `question-feedback ${correct ? "correct" : "incorrect"}`;
-    block.innerHTML = `<strong>${correct ? "回答正确" : `你选了 ${letter(answer)} · 正确答案 ${letter(q.answer)}`}</strong>${explanation(q,answer)}`;
+    block.innerHTML = `<strong>${correct ? "回答正确" : `${answer < 0 ? "未作答" : "你选了 " + letter(answer)} · 正确答案 ${letter(q.answer)}`}</strong>${explanation(q,answer)}`;
     document.querySelectorAll(`#question-${i} .choice`).forEach((choice,j) => {
       choice.classList.toggle("correct-option",j===q.answer);
       choice.classList.toggle("wrong-option",j===answer && !correct);
@@ -241,26 +284,56 @@ function clearResults() {
   document.querySelectorAll(".question-feedback").forEach(block => { block.hidden = true; });
   document.querySelectorAll(".correct-option,.wrong-option").forEach(choice => choice.classList.remove("correct-option","wrong-option"));
 }
-function setupQuiz(key) {
+function setupQuiz(key,scope = dayOneQuiz) {
   const form = document.getElementById("quiz-form");
-  const {questions} = quizzes[key];
+  const {questions,timer} = scope.groups[key];
+  const deadlineKey = `deadline:${key}`;
+  let deadline = scope.state().drafts[deadlineKey] || null;
+  const start = document.getElementById("start-timer");
+  const clock = document.getElementById("quiz-countdown");
+  let interval = null;
+
   function readAnswers() {
     return questions.map((_,i) => {
       const checked = form.querySelector(`input[name="q${i}"]:checked`);
       return checked ? Number(checked.value) : null;
     });
   }
-  if (state.attempts[key] && !state.drafts[key]) showResults(key,state.attempts[key]);
+  function setTimedInput(active) {
+    if (!timer) return;
+    const finished = Boolean(scope.state().attempts[key] && !scope.state().drafts[key]);
+    start.hidden = active || finished;
+    form.hidden = !active && !finished;
+    form.querySelector('button[type="submit"]').disabled = !active;
+    form.querySelectorAll("fieldset").forEach(field => { field.disabled = !active; });
+  }
+  function tick() {
+    if (!deadline) return;
+    const seconds = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    clock.value = `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+    if (!seconds) form.requestSubmit();
+  }
+  function startClock() {
+    setTimedInput(true);
+    interval = window.setInterval(tick,250);
+    tick();
+  }
+  function stopClock() {
+    if (interval !== null) window.clearInterval(interval);
+    interval = null;
+  }
+  if (scope.state().attempts[key] && !scope.state().drafts[key]) showResults(key,scope.state().attempts[key],{scope});
   form.addEventListener("change",() => {
-    state.drafts[key] = readAnswers();
+    scope.state().drafts[key] = readAnswers();
     clearResults();
-    save();
+    scope.save();
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
+    if (timer && !deadline) return;
     const answers = readAnswers();
     const missing = answers.indexOf(null);
-    if (missing >= 0) {
+    if (missing >= 0 && !timer) {
       const feedback = document.getElementById("quiz-feedback");
       feedback.className = "quiz-feedback warning";
       feedback.textContent = `还有 ${answers.filter(answer=>answer===null).length} 道题未作答。请完成第 ${missing+1} 题后继续。`;
@@ -268,62 +341,190 @@ function setupQuiz(key) {
       feedback.scrollIntoView({block:"center"});
       return;
     }
+    const selected = answers.map(answer => answer ?? -1);
+    const local = scope.state();
     let score = 0;
     questions.forEach((q,i) => {
       const id = `${key}-${i}`;
-      if (q.answer === answers[i]) {
+      if (q.answer === selected[i]) {
         score++;
-        delete state.errors[id];
-      } else state.errors[id] = {key,index:i,selected:answers[i]};
+        delete local.errors[id];
+      } else local.errors[id] = {key,index:i,selected:selected[i]};
     });
-    const attempt = {answers,score};
-    state.attempts[key] = attempt;
-    delete state.drafts[key];
-    save();
-    sync.record("attempt",key,answers);
-    showResults(key,attempt,{focus:true});
+    const attempt = {answers:selected,score};
+    local.attempts[key] = attempt;
+    delete local.drafts[key];
+    delete local.drafts[deadlineKey];
+    deadline = null;
+    stopClock();
+    setTimedInput(false);
+    if (timer) clock.value = "已交卷";
+    scope.save();
+    scope.record(key,selected);
+    showResults(key,attempt,{focus:true,scope});
   });
   document.getElementById("retry-quiz").addEventListener("click",() => {
     form.querySelectorAll('input[type="radio"]').forEach(input => { input.checked = false; });
     clearResults();
-    state.drafts[key] = readAnswers();
-    save();
-    form.querySelector("input").focus();
+    const local = scope.state();
+    local.drafts[key] = readAnswers();
+    if (timer) {
+      deadline = null;
+      delete local.drafts[deadlineKey];
+      stopClock();
+      setTimedInput(false);
+      clock.value = `${timer}:00`;
+      start.focus();
+    } else form.querySelector("input").focus();
+    scope.save();
   });
+  start?.addEventListener("click",() => {
+    deadline = Date.now()+timer*60000;
+    scope.state().drafts[deadlineKey] = deadline;
+    scope.state().drafts[key] = readAnswers();
+    scope.save();
+    startClock();
+  });
+  if (timer) {
+    stopQuizTimer = stopClock;
+    setTimedInput(Boolean(deadline));
+    if (deadline) startClock();
+    else if (scope.state().attempts[key] && !scope.state().drafts[key]) clock.value = "已交卷";
+  }
 }
-function errorBank() {
-  const list = Object.values(state.errors);
+function errorBank(scope = dayOneQuiz) {
+  const list = Object.values(scope.state().errors);
   return `${introHeading("错题本","ERROR BANK","做错的题会自动收录。重做该组练习并答对后，题目会移出错题本。")}
     <div class="quiz-shell">${list.length ? list.map(({key,index,selected})=>{
-      const group = quizzes[key];
+      const group = scope.groups[key];
       const q = group.questions[index];
-      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="#quiz/${key}/question-${index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2><details><summary>查看答案与解析</summary><p>你选了 ${letter(selected)} · ${optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
-    }).join("") : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="#quiz/practice">做自学练习</a></div>`}</div>`;
+      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}/question-${index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2><details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
+    }).join("") : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="${scope.quizHref("practice")}">开始练习</a></div>`}</div>`;
+}
+
+function packStudy(id) {
+  if (!syncInfo.isStudent) {
+    if (!packPreviews.has(id)) packPreviews.set(id,emptyStudy());
+    return packPreviews.get(id);
+  }
+  const own = syncInfo.events.filter(event => event.student_id === syncInfo.user.id);
+  const progress = studyFromEvents(own,packAssessments(id),id).state;
+  return {...progress,drafts:sync.readDrafts(syncInfo.user.id,id)};
+}
+
+function updatePackProgress() {
+  const {id,state:progress} = packSession;
+  content.querySelectorAll('input[name="goal"]').forEach(input => {
+    input.checked = progress.goals.includes(Number(input.value));
+  });
+  document.getElementById("pack-goal-summary").textContent = `${progress.goals.length} / ${lessonPacks[id].goals.length} 项学习目标已掌握`;
+  const complete = document.getElementById("complete");
+  complete.setAttribute("aria-pressed",progress.completed);
+  complete.textContent = progress.completed ? "已完成 · 撤销" : "标记课程已完成";
+}
+
+function renderPack(id,panel) {
+  const session = {id,panel,state:packStudy(id)};
+  const groups = packAssessments(id);
+  const scope = {
+    groups,state:()=>session.state,notes:packHref(id),review:packHref(id,"review"),
+    quizHref:key=>packHref(id,key),
+    save() {
+      if (syncInfo.isStudent && canUseLesson(syncInfo,id)) {
+        sync.writeDrafts(syncInfo.user.id,session.state.drafts,id);
+      }
+    },
+    record(key,answers) { sync.record("attempt",key,answers,id); }
+  };
+  session.scope = scope;
+  packSession = session;
+  if (panel === "print" || panel === "answers") {
+    content.innerHTML = packPrintLayout(id,panel === "answers");
+    if (panel === "print") setupPackTools(id);
+    return;
+  }
+  if (panel === "review") {
+    content.innerHTML = errorBank(scope);
+    return;
+  }
+  if (Object.hasOwn(groups,panel)) {
+    content.innerHTML = quiz(panel,scope);
+    setupQuiz(panel,scope);
+    return;
+  }
+  const guide = syncInfo.isTeacher || calendar[id-1][2]!=="辅导";
+  const sections = [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
+    ...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
+    ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
+  content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">
+    ${Object.entries(groups).map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}
+    <a class="button secondary" href="${scope.review}">错题本</a>
+    ${lessonMaterials[id].files.map(file=>pdfButton(file)).join("")}
+  </nav><p id="pdf-feedback" class="account-feedback" role="status"></p>
+  <div class="lesson-grid"><aside class="lesson-toc"><nav aria-label="讲义目录"><h2>本课目录</h2>
+    ${sections.map(([anchor,label])=>`<a href="${packHref(id,"notes")}/${anchor}">${label}</a>`).join("")}</nav><p id="pack-goal-summary"></p></aside>
+    <article class="lesson-content">${packNotes(id,session.state,{teacher:syncInfo.isTeacher})}</article></div>`;
+  updatePackProgress();
+  setupPackTools(id);
+  content.querySelector(".objectives").addEventListener("change",event => {
+    if (event.target.name!=="goal") return;
+    const goal=Number(event.target.value);
+    const selected=event.target.checked;
+    session.state.goals=selected?[...new Set([...session.state.goals,goal])]:session.state.goals.filter(value=>value!==goal);
+    updatePackProgress();
+    sync.record("goal",String(goal),selected,id);
+  });
+  document.getElementById("complete").addEventListener("click",() => {
+    session.state.completed=!session.state.completed;
+    updatePackProgress();
+    document.getElementById("complete-feedback").textContent=session.state.completed?"已记入课程进度。":"已撤销完成标记。";
+    sync.record("complete","",session.state.completed,id);
+  });
 }
 
 function render(force = false, scroll = true) {
-  let [rawView,target,anchor] = location.hash.slice(1).split("/");
+  let [rawView,target,anchor,detail] = location.hash.slice(1).split("/");
   if (rawView === "content") {
     if (!force) return;
     rawView = content.dataset.view;
     target = content.dataset.quiz;
+    if (rawView === "pack" || (rawView === "locked" && content.dataset.requestedPack)) {
+      rawView = "day";
+      target = content.dataset.requestedPack;
+      anchor = packSession?.panel;
+    }
   }
-  const requested = ["schedule","lesson","review","quiz","print","answers","account","teacher"].includes(rawView) ? rawView : "home";
+  if (rawView === "teacher" && target === "materials") rawView = "teacher-materials";
+  if (rawView === "day" && Number(target) === studyLesson) {
+    rawView = Object.hasOwn(quizzes,anchor) ? "quiz" : ["review","print","answers"].includes(anchor) ? anchor : "lesson";
+    target = rawView === "quiz" ? anchor : detail;
+    anchor = detail;
+  }
+  const packId = rawView === "day" && Object.hasOwn(lessonPacks,Number(target)) ? Number(target) : null;
+  const panel = packId && (Object.hasOwn(packAssessments(packId),anchor) || ["review","print","answers"].includes(anchor))
+    ? anchor : "notes";
+  if (packId) content.dataset.requestedPack = packId;
+  else delete content.dataset.requestedPack;
+  const requested = packId ? "pack" : ["schedule","lesson","review","quiz","print","answers","account","teacher","teacher-materials"].includes(rawView) ? rawView : "home";
   let view = requested;
   if (!syncInfo.user) view = "account";
   else if (requested !== "account" && !(syncInfo.isStudent || syncInfo.isTeacher)) view = "portal";
-  else if (lessonViews.has(requested) && !canUseLesson(syncInfo)) view = "locked";
-  const title = {home:"22 天冲刺",schedule:"22 天计划",lesson:"需求价格弹性",review:"错题本",quiz:"双语练习",print:"需求价格弹性 · 打印版",answers:"需求价格弹性 · 参考答案",account:syncInfo.user ? "学习账号" : "登录",teacher:"教师端",locked:"课程待解锁",portal:"学习权限"};
-  document.title = `${title[view]} · IEO Learning Hub`;
-  document.body.classList.toggle("document-view",view==="print" || view==="answers");
+  else if ((lessonViews.has(requested) || requested==="pack") && !canUseLesson(syncInfo,packId ?? studyLesson)) view = "locked";
+  const title = {home:"22 天冲刺",schedule:"22 天计划",lesson:"需求价格弹性",review:"错题本",quiz:"双语练习",print:"需求价格弹性 · 打印版",answers:"需求价格弹性 · 参考答案",account:syncInfo.user ? "学习账号" : "登录",teacher:"教师端","teacher-materials":"备课资料",locked:"课程待解锁",portal:"学习权限"};
+  document.title = `${view === "pack" ? calendar[packId-1][0] : title[view]} · IEO Learning Hub`;
+  document.body.classList.toggle("document-view",view==="print" || view==="answers" || (view==="pack" && ["print","answers"].includes(panel)));
   for (const link of document.querySelectorAll("[data-nav]")) {
-    if (link.dataset.nav === (view==="quiz" ? "lesson" : view)) link.setAttribute("aria-current","page");
+    if (link.dataset.nav === (view==="quiz" || view==="pack" ? "lesson" : view==="teacher-materials" ? "teacher" : view)) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
-  let sectionId = view==="quiz" ? anchor : target;
-  if (force || content.dataset.view !== view || (view==="quiz" && content.dataset.quiz !== (Object.hasOwn(quizzes,target) ? target : "practice"))) {
+  const sectionId = view==="pack" ? detail : view==="quiz" ? anchor : target;
+  if (force || content.dataset.view !== view || (view==="pack" && (packSession?.id!==packId || packSession.panel!==panel)) || (view==="quiz" && content.dataset.quiz !== (Object.hasOwn(quizzes,target) ? target : "practice"))) {
+    stopQuizTimer?.();
+    stopQuizTimer = null;
+    packSession = null;
     content.dataset.view = view;
-    if (view==="home") {
+    if (view==="pack") renderPack(packId,panel);
+    else if (view==="home") {
       content.innerHTML = dashboard();
       const hero = document.getElementById("hero-plot");
       if (hero) heroPlot(hero);
@@ -355,8 +556,9 @@ function render(force = false, scroll = true) {
       content.dataset.quiz = key;
       content.innerHTML = quiz(key);
       setupQuiz(key);
-    } else if (["account","teacher","locked","portal"].includes(view)) {
-      const pages = {account:() => accountPage(syncInfo),teacher:() => teacherPage(syncInfo),locked:lockedLesson,portal:portalStatus};
+    } else if (["account","teacher","teacher-materials","locked","portal"].includes(view)) {
+      const pages = {account:() => accountPage(syncInfo),teacher:() => teacherPage(syncInfo),
+        "teacher-materials":() => teacherPage(syncInfo,{materials:true}),locked:lockedLesson,portal:portalStatus};
       content.innerHTML = pages[view]();
       setupAccountControls(sync);
     } else if (view==="print") {

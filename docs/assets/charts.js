@@ -51,8 +51,8 @@ function plot(canvas, options = {}) {
     }
   }
   line([[0,1.02],[0,0],[1.02,0]],axes,1.6);
-  label(-.025,1.04,"P",ink,"right");
-  label(1.02,-.075,"Q");
+  label(-.025,1.04,options.yLabel ?? "P",ink,"right");
+  label(1.02,-.075,options.xLabel ?? "Q");
   label(-.026,-.075,"0",axes,"right");
   return {ctx,x,y,line,label,dot};
 }

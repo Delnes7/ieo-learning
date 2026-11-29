@@ -10,15 +10,31 @@
   <script src="../docs/assets/practice.js"></script>
   <script src="../docs/assets/course.js"></script>
   <script src="../docs/assets/lesson.js"></script>
+  <script src="../docs/assets/lesson-packs.js"></script>
+  <script src="../docs/assets/packs-micro.js"></script>
+  <script src="../docs/assets/packs-macro.js"></script>
+  <script src="../docs/assets/packs-finance.js"></script>
+  <script src="../docs/assets/packs-review.js"></script>
+  <script src="../docs/assets/pack-layout.js"></script>
   <script src="../docs/assets/charts.js"></script>
+  <script src="../docs/assets/pack-tools.js"></script>
   <script src="../docs/assets/worksheet.js"></script>
   <script>
     const sheet = document.getElementById("content");
     function renderPrintLayout() {
-      const answers = location.hash === "#answers";
+      const [route,day,mode] = location.hash.slice(1).split("/");
+      const id = route === "day" ? Number(day) : 1;
+      const answers = (id === 1 ? route : mode) === "answers";
       sheet.dataset.view = answers ? "answers" : "print";
-      sheet.innerHTML = answers ? printAnswers() : lessonHeader() + chapterNotes() + printQuestions();
-      if (!answers) setupLessonCharts();
+      if (id === 1) delete sheet.dataset.pack;
+      else sheet.dataset.pack = id;
+      if (id === 1) {
+        sheet.innerHTML = answers ? printAnswers() : lessonHeader() + chapterNotes() + printQuestions();
+        if (!answers) setupLessonCharts();
+      } else {
+        sheet.innerHTML = packPrintLayout(id,answers);
+        if (!answers) setupPackTools(id);
+      }
     }
     window.addEventListener("hashchange",renderPrintLayout);
     renderPrintLayout();
