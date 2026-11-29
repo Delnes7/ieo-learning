@@ -91,5 +91,10 @@ const homework = [
 const quizzes = {
   warmup: {name: "课前复习", en: "Warm-up", questions: warmup, intro: "已完成原摸底小测的话，可以把这 3 题留到复习时做。", time: "3–5 分钟"},
   practice: {name: "自学练习", en: "Practice", questions: window.practiceQuestions, intro: "先独立完成后提交。遇到卡题可以打开提示。", time: "8–10 分钟"},
-  homework: {name: "课后作业", en: "Homework", questions: homework, intro: "包含 PED、总收益应用和两道 Ch 1–7 间隔复习题。", time: "12–15 分钟"}
+  homework_ped: {name: "课后作业", en: "Homework", questions: typeof day01Homework === "undefined" ? homework : day01Homework, intro: "10 道单项选择题 · 10 multiple-choice questions", time: "15–20 分钟"}
 };
+
+// Legacy results and later review sets keep using the original question order.
+Object.defineProperty(quizzes, "homework", {value:{
+  name:"旧版课后作业",en:"Previous homework",questions:homework,intro:"旧版作业记录。",time:"12–15 分钟"
+}});

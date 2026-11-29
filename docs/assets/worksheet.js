@@ -11,9 +11,20 @@ function optionText(option) {
   return `<span lang="en">${option[0]}</span>${option[1] && option[1] !== option[0] ? `<span class="option-translation">${option[1]}</span>` : ""}`;
 }
 
+function questionMaterial(q) {
+  if (q.figure) {
+    const alt = q.figure === "day01-q04.png"
+      ? "直线需求曲线上的 A、B、C、D 四点 · Four points on a linear demand curve"
+      : "需求曲线 D₁ 与 D₂ 交于 E 点 · Demand curves D₁ and D₂ intersect at E";
+    const figureUrl = new URL("assets/homework/" + q.figure, document.baseURI);
+    return `<img class="homework-figure" src="${figureUrl.href}" alt="${alt}">`;
+  }
+  return q.dataTable ? table(["Product 商品","PED"],q.dataTable) : "";
+}
+
 function printQuestions() {
   return Object.entries(quizzes).map(([key,group]) => `<section class="worksheet" id="worksheet-${key}"><header class="section-title"><h2>${group.name}</h2><p>${group.en} · ${group.time}</p></header>
-    <p>${group.intro}</p>${group.questions.map((q,i) => `<div class="question-print"><h3>${i+1}. <span lang="en">${q.en}</span><small>${q.zh}</small></h3><ol type="A">${q.options.map(opt => `<li>${optionText(opt)}</li>`).join("")}</ol></div>`).join("")}</section>`).join("");
+    <p>${group.intro}</p>${group.questions.map((q,i) => `<div class="question-print"><h3>${i+1}. <span lang="en">${q.en}</span><small>${q.zh}</small></h3>${questionMaterial(q)}<ol type="A">${q.options.map(opt => `<li>${optionText(opt)}</li>`).join("")}</ol></div>`).join("")}</section>`).join("");
 }
 function printAnswers() {
   return `${lessonHeader()}<h2>参考答案 <small lang="en">Answer key</small></h2>

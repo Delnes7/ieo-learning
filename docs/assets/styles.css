@@ -657,3 +657,5 @@ details p { color: var(--ink); margin-top: 5px; }
 .expanded-exam-checklist { list-style:none; padding:0; }
 .expanded-lab .expanded-exam-checklist label { flex-direction:row; align-items:center; gap:8px; }
 .expanded-best-output td { background:#e7f3e8; font-weight:700; }
+
+.homework-figure { display:block; max-width:100%; width:320px; height:auto; margin:12px auto; }

@@ -5,6 +5,7 @@ const topicNames = {
 const quizTopics = {
   warmup:["prerequisites","prerequisites","prerequisites"],
   practice:["meaning","calculation","determinants","calculation","revenue","determinants"],
+  homework_ped:["calculation","calculation","determinants","graph","revenue","taxation","revenue","revenue","graph","revenue"],
   homework:["calculation","calculation","graph","determinants","graph","revenue","revenue","taxation","prerequisites","prerequisites"]
 };
 
@@ -134,7 +135,7 @@ function teacherPage(info,{materials = false} = {}) {
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
         ? [`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score('expanded_application')]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
-      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score("homework"),...expanded];
+      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score("practice"),score(id===1?"homework_ped":"homework"),...expanded];
     });
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
     const courses = publishedLessons.map(lessonId => {

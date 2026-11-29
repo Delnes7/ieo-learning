@@ -27,7 +27,7 @@ async function main() {
       create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
       grant usage on schema auth to authenticated;`);
-    for (const name of migrations.filter(name => !name.includes('expanded_lesson_events'))) await apply(name);
+    for (const name of migrations.filter(name => !name.includes('expanded_lesson_events') && !name.includes('day01_homework_ped'))) await apply(name);
     for (const id of [teacher, student, outsider]) await db.query('insert into auth.users values ($1)', [id]);
     await db.query('insert into public.ieo_teacher_students (teacher_id,student_id) values ($1,$2)', [teacher,student]);
     await asUser(teacher);
@@ -47,10 +47,17 @@ async function main() {
     await assert.rejects(record(student,1,'attempt','expanded_application',null,[0,1]), {code:'23514'});
     await assert.rejects(record(student,1,'attempt','expanded_application',null,[4]), {code:'23514'});
     await assert.rejects(record(student,2,'attempt','expanded_application',null,[0]), {code:'42501'});
+    await db.exec('reset role');
+    await apply(migrations.find(name=>name.includes('day01_homework_ped')));
+    await asUser(student);
+    const homework = [1,0,3,0,2,3,2,1,1,3];
+    await record(student,1,'attempt','homework',null,homework);
+    await record(student,1,'attempt','homework_ped',null,homework);
+    await assert.rejects(record(student,1,'attempt','homework_ped',null,[0]), {code:'23514'});
     await asUser(outsider);
     assert.equal(await count(),0);
     await asUser(teacher);
-    assert.equal(await count(),4);
+    assert.equal(await count(),6);
     await db.query('select public.ieo_set_lesson_access($1,1::smallint,false)', [student]);
     await asUser(student);
     await assert.rejects(record(student,1,'goal','80',false,null), {code:'42501'});

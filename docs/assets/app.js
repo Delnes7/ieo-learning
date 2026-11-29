@@ -115,7 +115,7 @@ async function downloadLessonPdf(button) {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
     const localPreview = ['localhost','127.0.0.1','::1'].includes(location.hostname) && location.pathname.startsWith('/docs/');
-    const pdfVersion = file === 'lesson-01-ped.pdf' ? 'day01-html' : 'expanded-v2';
+    const pdfVersion = id === 1 ? 'day01-homework' : 'expanded-v2';
     const pdfUrl = localPreview ? `../materials/lesson-${dayNumber(id)}/${file}` : `https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=${pdfVersion}`;
     const response = await fetch(pdfUrl);
     if (!response.ok) throw new Error("Download unavailable");
@@ -136,7 +136,7 @@ async function downloadLessonPdf(button) {
     button.disabled = false;
   }
 }
-const lessonProgress = () => state.goals.filter(goal=>goal<80).length + Number(Boolean(state.attempts.practice)) + Number(Boolean(state.attempts.homework));
+const lessonProgress = () => state.goals.filter(goal=>goal<80).length + Number(Boolean(state.attempts.practice)) + Number(Boolean(state.attempts.homework_ped));
 const progressBar = () => `<progress max="9" value="${lessonProgress()}" aria-label="第 1 课进度"></progress>`;
 const introHeading = (zh,en,detail) => `<header class="page-title"><p class="eyebrow" lang="en">${en}</p><h1>${zh}</h1>${detail ? `<p>${detail}</p>` : ""}</header>`;
 
@@ -194,7 +194,7 @@ function dashboard() {
       </article>
       <aside class="progress-card"><div><p class="eyebrow" lang="en">MY PROGRESS</p><h2>第 1 课进度</h2></div>
         <div class="progress-count"><strong>${lessonProgress()}</strong><span> / 9 项</span></div>${progressBar()}
-        <ul><li><span>学习目标</span><strong>${state.goals.filter(goal=>goal<80).length}/7</strong></li><li><span>自学练习</span><strong>${state.attempts.practice ? state.attempts.practice.score+"/6" : "待完成"}</strong></li><li><span>课后作业</span><strong>${state.attempts.homework ? state.attempts.homework.score+"/10" : "待完成"}</strong></li></ul>
+        <ul><li><span>学习目标</span><strong>${state.goals.filter(goal=>goal<80).length}/7</strong></li><li><span>自学练习</span><strong>${state.attempts.practice ? state.attempts.practice.score+"/6" : "待完成"}</strong></li><li><span>课后作业</span><strong>${state.attempts.homework_ped ? state.attempts.homework_ped.score+"/10" : "待完成"}</strong></li></ul>
       </aside>
     </div>
     <section class="quick-area" aria-label="学习工具">
@@ -235,7 +235,7 @@ function explanation(q,selected) {
 
 const dayOneQuiz = {
   groups:quizzes,state:() => state,notes:"#lesson",review:"#review",
-  quizHref:key => `#quiz/${key}`,save,record:(key,answers) => sync.record("attempt",key,answers)
+  quizHref:key => `#quiz/${key==="homework"?"homework-old":key}`,save,record:(key,answers) => sync.record("attempt",key,answers)
 };
 
 function quiz(key,scope = dayOneQuiz) {
@@ -249,6 +249,7 @@ function quiz(key,scope = dayOneQuiz) {
     <form id="quiz-form" novalidate>
       ${questions.map((q,i)=>`<div class="question-card"><fieldset id="question-${i}">
         <legend>${questionText(q,i)}</legend>
+        ${questionMaterial(q)}
         <div class="options">${q.options.map((opt,j)=>`<label class="choice"><input name="q${i}" type="radio" value="${j}" ${answers[i]===j ? "checked" : ""}><span class="letter" aria-hidden="true">${letter(j)}</span><span>${optionText(opt)}</span></label>`).join("")}</div>
         ${timer ? "" : `<details class="hint"><summary>查看提示</summary><p>${q.hint}</p></details>`}
         <div class="question-feedback" id="feedback-${i}" hidden></div>
@@ -405,7 +406,7 @@ function errorBank(scope = dayOneQuiz) {
     <div class="quiz-shell">${localCard}${list.length ? list.map(({key,index,selected})=>{
       const group = scope.groups[key];
       const q = group.questions[index];
-      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}/question-${index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2><details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
+      return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}/question-${index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2>${questionMaterial(q)}<details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
     }).join("") : localCard ? '' : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="${scope.quizHref("practice")}">开始练习</a></div>`}</div>`;
 }
 
@@ -508,6 +509,8 @@ function render(force = false, scroll = true) {
     target = rawView === "quiz" ? anchor : detail;
     anchor = detail;
   }
+  if (rawView === "quiz" && target === "homework") target = "homework_ped";
+  else if (rawView === "quiz" && target === "homework-old") target = "homework";
   const packId = rawView === "day" && Object.hasOwn(lessonPacks,Number(target)) ? Number(target) : null;
   const panel = packId && (Object.hasOwn(packAssessments(packId),anchor) || ["review","print","answers"].includes(anchor))
     ? anchor : "notes";
