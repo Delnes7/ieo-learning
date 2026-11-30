@@ -13,13 +13,13 @@ function optionText(option) {
 
 function questionMaterial(q) {
   if (q.figure) {
-    const alt = q.figure === "day01-q04.png"
+    const alt = q.figureAlt || (q.figure === "day01-q04.png"
       ? "直线需求曲线上的 A、B、C、D 四点 · Four points on a linear demand curve"
-      : "需求曲线 D₁ 与 D₂ 交于 E 点 · Demand curves D₁ and D₂ intersect at E";
+      : "需求曲线 D₁ 与 D₂ 交于 E 点 · Demand curves D₁ and D₂ intersect at E");
     const figureUrl = new URL("assets/homework/" + q.figure, document.baseURI);
     return `<img class="homework-figure" src="${figureUrl.href}" alt="${alt}">`;
   }
-  return q.dataTable ? table(["Product 商品","PED"],q.dataTable) : "";
+  return q.dataTable ? table(q.tableHeaders ?? ["Product 商品","PED"],q.dataTable) : "";
 }
 
 function printQuestions() {

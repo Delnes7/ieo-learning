@@ -3,7 +3,7 @@ const {readFileSync} = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const scripts = ["practice","course","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
+const scripts = ["practice","course","day02-handout","day02-homework","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
 const source = scripts.map(name=>readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),"utf8")).join("\n");
 const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments})",{window:{}});
 
@@ -15,7 +15,7 @@ test("Every scheduled day has usable material and all assessments have valid ite
     if (course.calendar[id-1][2] === "自学") assert.ok(course.videoAssignments[id]?.[1].startsWith("https:"),id);
     const groups = course.packAssessments(id);
     const seen = new Set();
-    for (const key of ["warmup","practice","homework"]) {
+    for (const key of Object.keys(groups)) {
       const group = groups[key];
       assert.ok(group.questions.length && group.time && group.name,`${id}/${key}`);
       for (const question of group.questions) {
@@ -26,8 +26,14 @@ test("Every scheduled day has usable material and all assessments have valid ite
         seen.add(question.en);
       }
     }
-    if (id < 22) assert.equal(groups.homework.questions.length,10,id);
+    if (id < 22) assert.equal((groups.homework_yed_xed ?? groups.homework).questions.length,10,id);
   }
+  const day02 = course.packAssessments(2);
+  assert.equal(day02.practice_yed_xed.questions.map(q=>q.answer).join(','),'0,1,2,3,0');
+  assert.equal(day02.homework_yed_xed.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,1,3,2,0');
+  assert.equal(day02.homework_yed_xed.questions[3].tableHeaders.join(','),'Product 商品,YED,PED');
+  assert.equal(day02.homework_yed_xed.questions[4].figure,'day02-q05.png');
+  assert.ok(!Object.keys(day02).includes('homework') && day02.homework.questions.length===10);
   assert.equal(course.packAssessments(20).practice.questions.length,30);
   assert.equal(course.packAssessments(20).practice.timer,45);
   assert.equal(course.packAssessments(21).practice.questions.length,16);

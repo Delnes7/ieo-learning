@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
-const names=['practice','course','lesson-packs','packs-micro','packs-macro','packs-finance','packs-review','expanded-handouts','expanded-render','study-sync'];
+const names=['practice','course','day02-handout','day02-homework','lesson-packs','packs-micro','packs-macro','packs-finance','packs-review','expanded-handouts','expanded-render','study-sync'];
 const source=names.map(name=>fs.readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),'utf8')).join('\n');
 const api=vm.runInNewContext(source+'\n({quizzes,packAssessments,studyFromEvents,expandedHandouts})',{window:{}});
 test('Expanded events decode independently without changing legacy quizzes or goal indices',()=>{

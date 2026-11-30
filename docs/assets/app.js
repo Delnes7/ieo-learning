@@ -94,13 +94,13 @@ const lessonMaterials = {
   ...Object.fromEntries(Object.keys(lessonPacks).map(Number).map(id => [id,{
     notes:packHref(id),
     activities:Object.entries(packAssessments(id)).map(([key,group]) => [group.name,packHref(id,key)]),
-    files:[packFile(id,"handout"),packFile(id,"answers")]
+    files:[packFile(id,"handout"),...(id===2?["IEO_Day02_Homework.pdf"]:[]),packFile(id,"answers")]
   }]))
 };
 const publishedLessons = Object.keys(lessonMaterials).map(Number);
 const lessonViews = new Set(["lesson","quiz","review","print","answers"]);
 const pdfLessons = new Map(publishedLessons.flatMap(id => lessonMaterials[id].files.map(file=>[file,id])));
-const pdfButton = (file,style = "secondary") => `<button type="button" class="button ${style}" data-pdf="${file}">${file.endsWith("-answers.pdf") ? "下载答案 PDF" : "下载讲义 PDF"}</button>`;
+const pdfButton = (file,style = "secondary") => `<button type="button" class="button ${style}" data-pdf="${file}">${file.endsWith("-answers.pdf") ? "下载答案 PDF" : file==="IEO_Day02_Homework.pdf" ? "下载作业 PDF" : "下载讲义 PDF"}</button>`;
 
 async function downloadLessonPdf(button) {
   const file = button.dataset.pdf;
@@ -115,7 +115,7 @@ async function downloadLessonPdf(button) {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
     const localPreview = ['localhost','127.0.0.1','::1'].includes(location.hostname) && location.pathname.startsWith('/docs/');
-    const pdfVersion = id === 1 ? 'day01-homework' : 'expanded-v2';
+    const pdfVersion = id === 1 ? 'day01-homework' : id===2 ? 'day02-source' : 'expanded-v2';
     const pdfUrl = localPreview ? `../materials/lesson-${dayNumber(id)}/${file}` : `https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=${pdfVersion}`;
     const response = await fetch(pdfUrl);
     if (!response.ok) throw new Error("Download unavailable");
@@ -251,7 +251,7 @@ function quiz(key,scope = dayOneQuiz) {
         <legend>${questionText(q,i)}</legend>
         ${questionMaterial(q)}
         <div class="options">${q.options.map((opt,j)=>`<label class="choice"><input name="q${i}" type="radio" value="${j}" ${answers[i]===j ? "checked" : ""}><span class="letter" aria-hidden="true">${letter(j)}</span><span>${optionText(opt)}</span></label>`).join("")}</div>
-        ${timer ? "" : `<details class="hint"><summary>查看提示</summary><p>${q.hint}</p></details>`}
+        ${timer || !q.hint ? "" : `<details class="hint"><summary>查看提示</summary><p>${q.hint}</p></details>`}
         <div class="question-feedback" id="feedback-${i}" hidden></div>
       </fieldset></div>`).join("")}
       <div class="actions quiz-submit"><button type="submit" class="button primary">提交并批改</button><button type="button" class="button secondary" id="retry-quiz">重新作答</button></div>
@@ -407,7 +407,7 @@ function errorBank(scope = dayOneQuiz) {
       const group = scope.groups[key];
       const q = group.questions[index];
       return `<article class="question-card error-card"><div class="error-meta"><span class="tag peach">${group.name} · 第 ${index+1} 题</span><a href="${scope.quizHref(key)}${key==="day01_handout_check"?"":"/question-"+index}">返回原题</a></div><h2><span lang="en">${q.en}</span><span>${q.zh}</span></h2>${questionMaterial(q)}<details><summary>查看答案与解析</summary><p>${selected < 0 ? "未作答" : "你选了 " + letter(selected) + " · " + optionText(q.options[selected])}</p><p><strong>正确答案 ${letter(q.answer)}</strong> · ${optionText(q.options[q.answer])}</p>${explanation(q,selected)}</details></article>`;
-    }).join("") : localCard ? '' : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="${scope.quizHref("practice")}">开始练习</a></div>`}</div>`;
+    }).join("") : localCard ? '' : `<div class="empty-state"><h2>当前没有错题</h2><p>提交练习后，这里会显示需要复习的题目。</p><a class="button primary" href="${scope.quizHref(Object.hasOwn(scope.groups,"practice_yed_xed")?"practice_yed_xed":"practice")}">开始练习</a></div>`}</div>`;
 }
 
 function packStudy(id) {
@@ -425,7 +425,11 @@ function updatePackProgress() {
   content.querySelectorAll('input[name="goal"]').forEach(input => {
     input.checked = progress.goals.includes(Number(input.value));
   });
-  document.getElementById("pack-goal-summary").textContent = `${progress.goals.filter(goal=>goal<80).length} / ${lessonPacks[id].goals.length} 项学习目标已掌握`;
+  if (id===2) {
+    updateDay02Goals(content,progress.goals);
+  } else {
+    document.getElementById("pack-goal-summary").textContent = `${progress.goals.filter(goal=>goal<80).length} / ${lessonPacks[id].goals.length} 项学习目标已掌握`;
+  }
   const complete = document.getElementById("complete");
   complete.setAttribute("aria-pressed",progress.completed);
   complete.textContent = progress.completed ? "已完成 · 撤销" : "标记课程已完成";
@@ -436,7 +440,7 @@ function renderPack(id,panel) {
   const groups = packAssessments(id);
   const scope = {
     groups,state:()=>session.state,notes:packHref(id),review:packHref(id,"review"),
-    quizHref:key=>packHref(id,key),
+    quizHref:key=>packHref(id,id===2 && ["practice","homework"].includes(key)?key+"-old":key),
     save() {
       if (syncInfo.isStudent && canUseLesson(syncInfo,id)) {
         sync.writeDrafts(syncInfo.user.id,session.state.drafts,id);
@@ -448,7 +452,8 @@ function renderPack(id,panel) {
   packSession = session;
   if (panel === "print" || panel === "answers") {
     content.innerHTML = packPrintLayout(id,panel === "answers");
-    if (panel === "print" && !expandedHandouts[id]) setupPackTools(id);
+    if (panel === "print" && id===2) mountDay02Handout(content);
+    else if (panel === "print" && !expandedHandouts[id]) setupPackTools(id);
     return;
   }
   if (panel === "review") {
@@ -461,20 +466,27 @@ function renderPack(id,panel) {
     return;
   }
   const guide = syncInfo.isTeacher || calendar[id-1][2]!=="辅导";
-  const sections = expandedHandouts[id] ? expandedToc(id) : sourceHandouts[id] ? [...sourceToc(id),...(packTools[id]?[["experiment",packTools[id].title]]:[])] : [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
+  const sections = id===2 ? day02Sections : expandedHandouts[id] ? expandedToc(id) : sourceHandouts[id] ? [...sourceToc(id),...(packTools[id]?[["experiment",packTools[id].title]]:[])] : [["goals","学习目标"],...(guide?[["agenda",calendar[id-1][2]==="辅导"?"教师教学指南":"自学步骤"]]:[]),
     ["introduction","从生活出发"],["visual-guide","先看懂，再做题"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
     ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
   content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">
-    ${Object.entries(groups).map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}
+    ${Object.entries(groups).filter(([key])=>key!=="practice_yed_xed").map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}
     <a class="button secondary" href="${scope.review}">错题本</a>
     ${lessonMaterials[id].files.map(file=>pdfButton(file)).join("")}
   </nav><p id="pdf-feedback" class="account-feedback" role="status"></p>
   <div class="lesson-grid"><aside class="lesson-toc"><nav aria-label="讲义目录"><h2>本课目录</h2>
-    ${sections.map(([anchor,label])=>`<a href="${packHref(id,"notes")}/${anchor}">${label}</a>`).join("")}</nav><p id="pack-goal-summary"></p></aside>
+    ${sections.map(([anchor,label])=>`<a href="${packHref(id,"notes")}/${anchor}">${label}</a>`).join("")}</nav>${id===2?"":'<p id="pack-goal-summary"></p>'}</aside>
     <article class="lesson-content">${packNotes(id,session.state,{teacher:syncInfo.isTeacher})}</article></div>`;
+  if (id===2) mountDay02Handout(content,session.state.goals,(goal,selected) => {
+    const goals = new Set(session.state.goals);
+    if (selected) goals.add(goal);
+    else goals.delete(goal);
+    session.state.goals = [...goals];
+    sync.record("goal",String(goal),selected,id);
+  });
   updatePackProgress();
-  if (expandedHandouts[id]) setupExpanded(content,id,syncInfo.user?.id,{enabled:!!studyCloudConfig.expandedSyncEnabled && syncInfo.isStudent,events:syncInfo.events,record:sync.record});
-  else setupPackTools(id);
+  if (id!==2 && expandedHandouts[id]) setupExpanded(content,id,syncInfo.user?.id,{enabled:!!studyCloudConfig.expandedSyncEnabled && syncInfo.isStudent,events:syncInfo.events,record:sync.record});
+  else if (id!==2) setupPackTools(id);
   content.querySelector(".objectives")?.addEventListener("change",event => {
     if (event.target.name!=="goal") return;
     const goal=Number(event.target.value);
@@ -512,6 +524,8 @@ function render(force = false, scroll = true) {
   if (rawView === "quiz" && target === "homework") target = "homework_ped";
   else if (rawView === "quiz" && target === "homework-old") target = "homework";
   const packId = rawView === "day" && Object.hasOwn(lessonPacks,Number(target)) ? Number(target) : null;
+  if (packId===2) anchor = ({practice:"practice_yed_xed",homework:"homework_yed_xed",
+    "practice-old":"practice","homework-old":"homework"})[anchor] || anchor;
   const panel = packId && (Object.hasOwn(packAssessments(packId),anchor) || ["review","print","answers"].includes(anchor))
     ? anchor : "notes";
   if (packId) content.dataset.requestedPack = packId;
@@ -581,6 +595,7 @@ function render(force = false, scroll = true) {
   if (!scroll) return;
   const resolvedSection = view==='lesson' || (view==='pack' && panel==='notes') ? expandedAnchor(packId ?? 1,sectionId) : sectionId;
   const section = view==='lesson' && day01HandoutSection(content,sectionId)
+    || view==="pack" && packId===2 && day02HandoutSection(content,sectionId)
     || resolvedSection && document.getElementById(resolvedSection);
   if (section) section.scrollIntoView({block:"start"});
   else window.scrollTo(0,0);

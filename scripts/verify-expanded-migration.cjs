@@ -27,7 +27,7 @@ async function main() {
       create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
       grant usage on schema auth to authenticated;`);
-    for (const name of migrations.filter(name => !name.includes('expanded_lesson_events') && !name.includes('day01_homework_ped') && !name.includes('day01_handout_check'))) await apply(name);
+    for (const name of migrations.filter(name => !name.includes('expanded_lesson_events') && !name.includes('day01_homework_ped') && !name.includes('day01_handout_check') && !name.includes('day02_assessments'))) await apply(name);
     for (const id of [teacher, student, outsider]) await db.query('insert into auth.users values ($1)', [id]);
     await db.query('insert into public.ieo_teacher_students (teacher_id,student_id) values ($1,$2)', [teacher,student]);
     await asUser(teacher);
@@ -66,6 +66,22 @@ async function main() {
     await db.query('select public.ieo_set_lesson_access($1,1::smallint,false)', [student]);
     await asUser(student);
     await assert.rejects(record(student,1,'goal','80',false,null), {code:'42501'});
+    await db.exec('reset role');
+    await apply(migrations.find(name=>name.includes('day02_assessments')));
+    await assert.rejects(record(student,1,'attempt','practice_yed_xed',null,[0,1,2,3,0]), {code:'23514'});
+    await asUser(teacher);
+    assert.equal(await count(),7);
+    await db.query('select public.ieo_set_lesson_access($1,2::smallint,true)', [student]);
+    await asUser(student);
+    await record(student,2,'attempt','practice_yed_xed',null,[0,1,2,3,0]);
+    await record(student,2,'attempt','homework_yed_xed',null,[2,0,3,1,2,0,1,3,2,0]);
+    await record(student,2,'goal','90',true,null);
+    await assert.rejects(record(student,2,'attempt','practice_yed_xed',null,[0,1]), {code:'23514'});
+    await asUser(teacher);
+    assert.equal(await count(),10);
+    await db.query('select public.ieo_set_lesson_access($1,2::smallint,false)', [student]);
+    await asUser(student);
+    await assert.rejects(record(student,2,'attempt','practice_yed_xed',null,[0,1,2,3,0]), {code:'42501'});
     console.log('Migration preserves old events, accepts new entries and keeps access and relock enforcement.');
   } finally {
     await db.close();
