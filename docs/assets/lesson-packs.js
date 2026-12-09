@@ -31,6 +31,16 @@ function rotateQuestion(question,position) {
   return {...question,options:[...question.options.slice(shift),...question.options.slice(0,shift)],answer:((question.answer ?? 0)-shift+4)%4};
 }
 
+const revisedAssessmentKeys = {
+  2:{practice:"practice_yed_xed",homework:"homework_yed_xed"},
+  3:{warmup:"warmup_elasticity",practice:"practice_pes_equilibrium",homework:"homework_pes_equilibrium"}
+};
+
+function assessmentKey(id,key) {
+  const keys = revisedAssessmentKeys[id];
+  return keys && Object.hasOwn(keys,key) ? keys[key] : key;
+}
+
 function packAssessments(id) {
   if (assessmentCache.has(id)) return assessmentCache.get(id);
   const {bank,assessment} = lessonPacks[id];
@@ -59,22 +69,26 @@ function packAssessments(id) {
     return [key,{name,en,time,questions:questions.map(rotateQuestion),timer:key==="practice"?({20:45,21:25}[id]??0):0,
       intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":id===20?"这是一组网站原有的自编计时练习，并非官方或全真试卷；实际考试规则以通知为准。":"先完成整组再查看解析。"}];
   }));
-  if (id===2) {
-    const {practice,homework} = result;
-    delete result.practice;
-    delete result.homework;
-    Object.defineProperties(result,{
-      practice:{value:{...practice,name:practice.name+"（旧版）"}},
-      homework:{value:{...homework,name:homework.name+"（旧版）"}}
-    });
-    result.practice_yed_xed = {
-      name:"自学练习",en:"Quick Check",time:"5 道单项选择题",intro:"独立完成以下5道自编题再提交；不替代今天的正式作业。",
-      questions:day02Questions.map(([en,zh,options,answer,explanation])=>({source:2,en,zh,options,answer,explanation}))
+  const revised = revisedAssessmentKeys[id];
+  if (revised) {
+    for (const key of Object.keys(revised)) {
+      Object.defineProperty(result,key,{value:{...result[key],name:result[key].name+"（旧版）"},enumerable:false});
+    }
+    if (revised.warmup) result[revised.warmup] = {
+      name:"课前测",en:"Pretest",time:"10 分钟",
+      intro:"PED / YED / XED · 使用初始值法计算百分比变化。",
+      questions:day03Pretest
     };
-    result.homework_yed_xed = {
+    const quickCheck = id===2 ? day02Questions : day03Questions;
+    result[revised.practice] = {
+      name:"自学练习",en:"Quick Check",time:"5 道单项选择题",
+      intro:id===2 ? "独立完成以下5道自编题再提交；不替代今天的正式作业。" : "独立完成以下5道题再提交。",
+      questions:quickCheck.map(([en,zh,options,answer,explanation])=>({source:id,en,zh,options,answer,explanation}))
+    };
+    result[revised.homework] = {
       name:"课后作业",en:"Homework",time:"15–20 分钟",
-      intro:"需求弹性综合练习 · 10 道单项选择题。使用初始值法，除非题目另有说明。",
-      questions:day02Homework
+      intro:id===2 ? "需求弹性综合练习 · 10 道单项选择题。使用初始值法，除非题目另有说明。" : "PES / Market Equilibrium · 使用初始值法计算百分比变化。",
+      questions:id===2 ? day02Homework : day03Homework
     };
   }
   assessmentCache.set(id,result);

@@ -3,9 +3,9 @@ const {readFileSync} = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const scripts = ["practice","course","day02-handout","day02-homework","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
+const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
 const source = scripts.map(name=>readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),"utf8")).join("\n");
-const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments})",{window:{}});
+const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments,assessmentKey})",{window:{}});
 
 test("Every scheduled day has usable material and all assessments have valid items", () => {
   assert.equal(course.calendar.length,22);
@@ -26,7 +26,7 @@ test("Every scheduled day has usable material and all assessments have valid ite
         seen.add(question.en);
       }
     }
-    if (id < 22) assert.equal((groups.homework_yed_xed ?? groups.homework).questions.length,10,id);
+    if (id < 22) assert.equal((groups[course.assessmentKey(id,"homework")]).questions.length,10,id);
   }
   const day02 = course.packAssessments(2);
   assert.equal(day02.practice_yed_xed.questions.map(q=>q.answer).join(','),'0,1,2,3,0');
@@ -34,6 +34,14 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.equal(day02.homework_yed_xed.questions[3].tableHeaders.join(','),'Product 商品,YED,PED');
   assert.equal(day02.homework_yed_xed.questions[4].figure,'day02-q05.png');
   assert.ok(!Object.keys(day02).includes('homework') && day02.homework.questions.length===10);
+  const day03 = course.packAssessments(3);
+  assert.deepEqual(Object.keys(day03),['warmup_elasticity','practice_pes_equilibrium','homework_pes_equilibrium']);
+  assert.equal(day03.warmup_elasticity.questions.map(q=>q.answer).join(','),'2,0,1,3,2,0,3');
+  assert.equal(day03.practice_pes_equilibrium.questions.map(q=>q.answer).join(','),'1,2,0,3,1');
+  assert.equal(day03.homework_pes_equilibrium.questions.map(q=>q.answer).join(','),'1,2,3,0,2,1,3,0,2,1');
+  assert.ok(day03.warmup.questions.length && day03.practice.questions.length && day03.homework.questions.length);
+  assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.figure).length,2);
+  assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.dataTable).length,2);
   assert.equal(course.packAssessments(20).practice.questions.length,30);
   assert.equal(course.packAssessments(20).practice.timer,45);
   assert.equal(course.packAssessments(21).practice.questions.length,16);

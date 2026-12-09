@@ -135,10 +135,11 @@ function teacherPage(info,{materials = false} = {}) {
       const score = key => progress.attempts[key]
         ? teacherAttemptDetails(groups[key],progress.attempts[key])
         : "未提交";
+      const imported = importedHandouts[id];
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
-        ? [id===1?"—":id===2?`${progress.goals.filter(goal=>goal>=90 && goal<=95).length} / 6`:`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
+        ? [id===1?"—":imported?`${progress.goals.filter(goal=>goal>=importedGoalOffset && goal<importedGoalOffset+imported.goalCount).length} / ${imported.goalCount}`:`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
-      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score("warmup"),score(id===2?"practice_yed_xed":"practice"),score(id===1?"homework_ped":id===2?"homework_yed_xed":"homework"),...expanded];
+      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score(assessmentKey(id,"warmup")),score(assessmentKey(id,"practice")),score(id===1?"homework_ped":assessmentKey(id,"homework")),...expanded];
     });
     recent.sort((a,b)=>Date.parse(b.attempt.submittedAt)-Date.parse(a.attempt.submittedAt) || b.attempt.id.localeCompare(a.attempt.id));
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);

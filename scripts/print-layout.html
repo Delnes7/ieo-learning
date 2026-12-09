@@ -17,7 +17,9 @@
   <script src="../docs/assets/lesson.js"></script>
   <script src="../docs/assets/day02-handout.js"></script>
   <script src="../docs/assets/day02-homework.js"></script>
-  <script src="../docs/assets/day02-reader.js"></script>
+  <script src="../docs/assets/day03-handout.js"></script>
+  <script src="../docs/assets/day03-assessments.js"></script>
+  <script src="../docs/assets/imported-readers.js"></script>
   <script src="../docs/assets/lesson-packs.js"></script>
   <script src="../docs/assets/packs-micro.js"></script>
   <script src="../docs/assets/packs-macro.js"></script>
@@ -46,12 +48,12 @@
       const day = Object.hasOwn(expandedHandouts,Number(rawDay)) ? Number(rawDay) : 1;
       document.body.classList.remove('document-view');
       sheet.innerHTML = `<header class="lesson-header"><p>本地预览 · 新版讲义</p><h1>${expandedHandouts[day].zh}</h1>
-        <label>选择课程 <select id="preview-day">${Object.entries(expandedHandouts).map(([id,lesson])=>`<option value="${id}" ${Number(id)===day?'selected':''}>第 ${id} 天 · ${lesson.zh}</option>`).join('')}</select></label></header>${day===1 ? '<div data-day01-handout></div>' : day===2 ? '<div data-day02-handout></div>' : expandedNotes(day)}`;
+        <label>选择课程 <select id="preview-day">${Object.entries(expandedHandouts).map(([id,lesson])=>`<option value="${id}" ${Number(id)===day?'selected':''}>第 ${id} 天 · ${lesson.zh}</option>`).join('')}</select></label></header>${day===1 ? '<div data-day01-handout></div>' : importedHandouts[day] ? '<div data-imported-handout></div>' : expandedNotes(day)}`;
       sheet.querySelector('#preview-day').addEventListener('change', event=>{location.hash=`day/${event.target.value}`;});
       if (day===1) mountDay01Handout(sheet);
-      else if (day===2) mountDay02Handout(sheet);
+      else if (importedHandouts[day]) mountImportedHandout(sheet,day);
       else setupExpanded(sheet,day,'local-reading-preview');
-      if(mode==='notes' && anchor) (day===1 ? day01HandoutSection(sheet,anchor) : day===2 ? day02HandoutSection(sheet,anchor) : document.getElementById(anchor))?.scrollIntoView();
+      if(mode==='notes' && anchor) (day===1 ? day01HandoutSection(sheet,anchor) : importedHandouts[day] ? importedHandoutSection(sheet,anchor) : document.getElementById(anchor))?.scrollIntoView();
       else window.scrollTo(0,0);
     }
     function renderPrintLayout() {
@@ -66,7 +68,7 @@
         if (!answers) mountDay01Handout(sheet);
       } else {
         sheet.innerHTML = packPrintLayout(id,answers);
-        if (!answers && id===2) mountDay02Handout(sheet);
+        if (!answers && importedHandouts[id]) mountImportedHandout(sheet,id);
         else if (!answers && !expandedHandouts[id]) setupPackTools(id);
       }
     }
