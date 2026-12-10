@@ -15,6 +15,12 @@ const importedHandouts = {
       ['factors','影响因素'], ['equilibrium','市场均衡'], ['shifts','供需曲线移动'],
       ['math','计算均衡'], ['summary','易错点与总结']
     ]
+  },
+  4: {
+    markup:day04Markup,styles:day04Styles,initialize:initializeDay04Handout,
+    sections:[
+      ['cs','消费者剩余'], ['ps','生产者剩余'], ['ts','总剩余'], ['dwl','配置效率']
+    ]
   }
 };
 
@@ -31,7 +37,13 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
     header .small { color: #ded2f1; }
     main { display: block; padding: clamp(12px, 4vw, 28px); }
     nav { display: none; }
-    section { scroll-margin-top: 5rem; }
+    section, h2[id] { scroll-margin-top: 5rem; }
+    .day04-page { color: var(--ink); }
+    .day04-page section { padding: clamp(12px, 4vw, 24px); border: 1px solid var(--line); }
+    .day04-page h2 { border-color: var(--line); }
+    .day04-page .metric { background: #f1ebfa; }
+    .day04-page input[type=range] { accent-color: var(--blue); }
+    .day04-page .grid { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
     .formula { background: #f1ebfa; overflow-x: auto; }
     input[type=checkbox] { accent-color: var(--blue); }
     @media screen and (max-width: 600px) {
@@ -41,12 +53,15 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
       .handout-page, header { background: white; color: var(--ink); }
       header .small { color: var(--muted); }
       main { padding: 0; }
+      .day04-page input[type=range] { display: none; }
+      .day04-page .formula, .day04-page svg { break-inside: avoid; }
     }`;
   const page = document.createElement('div');
   page.className = `day${String(day).padStart(2,'0')}-page handout-page`;
   page.innerHTML = handout.markup;
   root.append(base,page);
   handout.initialize(root);
+  if (!handout.listId) return;
   const goalList = root.getElementById(handout.listId);
   for (const [index,checkbox] of [...goalList.querySelectorAll('input')].entries()) {
     checkbox.addEventListener('change',()=>onGoalChange?.(index + importedGoalOffset,checkbox.checked));
@@ -59,7 +74,9 @@ function importedHandoutSection(container, anchor) {
 }
 
 function updateImportedGoals(container, day, goals) {
-  const list = importedHandoutSection(container,importedHandouts[day].listId);
+  const {listId} = importedHandouts[day];
+  if (!listId) return;
+  const list = importedHandoutSection(container,listId);
   if (!list) return;
   for (const [index,checkbox] of [...list.querySelectorAll('input')].entries()) {
     checkbox.checked = goals.includes(index + importedGoalOffset);

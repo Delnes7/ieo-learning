@@ -3,7 +3,7 @@ const {readFileSync} = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
+const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","day04-handout","day04-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
 const source = scripts.map(name=>readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),"utf8")).join("\n");
 const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments,assessmentKey})",{window:{}});
 
@@ -42,6 +42,13 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.ok(day03.warmup.questions.length && day03.practice.questions.length && day03.homework.questions.length);
   assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.figure).length,2);
   assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.dataTable).length,2);
+  const day04 = course.packAssessments(4);
+  assert.deepEqual(Object.keys(day04),['warmup_pes_market','practice_surplus','homework_surplus']);
+  assert.equal(day04.warmup_pes_market.questions.map(q=>q.answer).join(','),'1,2,0,3,1,2,0');
+  assert.equal(day04.practice_surplus.questions.map(q=>q.answer).join(','),'0,1,2,3,0');
+  assert.deepEqual(Array.from(day04.practice_surplus.questions[3].options[3]),['Rises','增加']);
+  assert.equal(day04.homework_surplus.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,3,1,2,0');
+  assert.ok(day04.warmup.questions.length && day04.practice.questions.length && day04.homework.questions.length);
   assert.equal(course.packAssessments(20).practice.questions.length,30);
   assert.equal(course.packAssessments(20).practice.timer,45);
   assert.equal(course.packAssessments(21).practice.questions.length,16);

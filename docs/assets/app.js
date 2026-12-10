@@ -94,7 +94,7 @@ const lessonMaterials = {
   ...Object.fromEntries(Object.keys(lessonPacks).map(Number).map(id => [id,{
     notes:packHref(id),
     activities:Object.entries(packAssessments(id)).map(([key,group]) => [group.name,packHref(id,key)]),
-    files:[packFile(id,"handout"),...(id===3?["IEO_Day03_Pretest.pdf","IEO_Day03_Homework.pdf"]:id===2?["IEO_Day02_Homework.pdf"]:[]),packFile(id,"answers")]
+    files:[packFile(id,"handout"),...([3,4].includes(id)?[`IEO_Day${dayNumber(id)}_Pretest.pdf`,`IEO_Day${dayNumber(id)}_Homework.pdf`]:id===2?["IEO_Day02_Homework.pdf"]:[]),packFile(id,"answers")]
   }]))
 };
 const publishedLessons = Object.keys(lessonMaterials).map(Number);
@@ -115,7 +115,7 @@ async function downloadLessonPdf(button) {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
     const localPreview = ['localhost','127.0.0.1','::1'].includes(location.hostname) && location.pathname.startsWith('/docs/');
-    const pdfVersion = id === 1 ? 'day01-homework' : id===3 ? 'day03-source' : id===2 ? 'day02-source' : 'expanded-v2';
+    const pdfVersion = id === 1 ? 'day01-homework' : importedHandouts[id] ? `day${dayNumber(id)}-source` : 'expanded-v2';
     const pdfUrl = localPreview ? `../materials/lesson-${dayNumber(id)}/${file}` : `https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=${pdfVersion}`;
     const response = await fetch(pdfUrl);
     if (!response.ok) throw new Error("Download unavailable");

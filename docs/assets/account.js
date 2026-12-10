@@ -137,7 +137,7 @@ function teacherPage(info,{materials = false} = {}) {
         : "未提交";
       const imported = importedHandouts[id];
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
-        ? [id===1?"—":imported?`${progress.goals.filter(goal=>goal>=importedGoalOffset && goal<importedGoalOffset+imported.goalCount).length} / ${imported.goalCount}`:`${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
+        ? [id===1?"—":imported?imported.goalCount ? `${progress.goals.filter(goal=>goal>=importedGoalOffset && goal<importedGoalOffset+imported.goalCount).length} / ${imported.goalCount}` : "—" : `${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
       return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score(assessmentKey(id,"warmup")),score(assessmentKey(id,"practice")),score(id===1?"homework_ped":assessmentKey(id,"homework")),...expanded];
     });
