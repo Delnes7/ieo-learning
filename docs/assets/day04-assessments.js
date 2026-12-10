@@ -21,7 +21,11 @@ const day04Homework = [
   {"source":4,"en":"Demand increases while supply is unchanged. Which statement is necessarily true for standard upward supply and downward demand?","zh":"需求增加而供给不变，标准向上供给与向下需求曲线下哪项一定正确？","options":[["Producer surplus increases","生产者剩余增加"],["Consumer surplus decreases","消费者剩余减少"],["Price decreases","价格下降"],["Total surplus stays unchanged","总剩余不变"]],"answer":0,"explanation":"需求右移使均衡价格和成交量都上升。供给曲线不变，成交价下方、供给曲线上方的生产者剩余面积扩大。"}
 ];
 
-const day04QuickCheckExplanations = [
+const day04PreviousQuestions = ([['WTP=30, P=18. CS? / 消费者剩余？',['12','18','48','30'],0],['WTA=8, P=15. PS? / 生产者剩余？',['23','7','8','15'],1],['Demand intercept 40, P=25, Q=15. CS? / 消费者剩余？',['225','150','112.5','375'],2],['Supply increases, demand unchanged. CS? / 供给增加，需求不变，CS？',['Falls 下降','Unchanged 不变','Zero 为零','Rises 增加'],3],['MB > MC at current quantity. / 当前边际收益大于边际成本。',['Increase output 增产','Decrease output 减产','No change 不变','Cannot tell 无法判断'],0]]).map(([stem,options,answer]) => [
+  ...stem.split(" / "), options.map(option=>option.split(/ (?=\p{Script=Han})/u)), answer
+]);
+
+const day04PreviousExplanations = [
   "消费者剩余是支付意愿减实际价格，30 − 18 = 12。",
   "生产者剩余是实际收到的价格减最低接受价格，15 − 8 = 7。",
   "消费者剩余的三角形面积为 ½ × 15 × (40 − 25) = 112.5。",

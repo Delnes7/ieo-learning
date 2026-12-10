@@ -115,7 +115,7 @@ async function downloadLessonPdf(button) {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
     const localPreview = ['localhost','127.0.0.1','::1'].includes(location.hostname) && location.pathname.startsWith('/docs/');
-    const pdfVersion = id === 1 ? 'day01-homework' : importedHandouts[id] ? `day${dayNumber(id)}-source` : 'expanded-v2';
+    const pdfVersion = id === 1 ? 'day01-homework' : id===4 ? 'day04-full' : importedHandouts[id] ? `day${dayNumber(id)}-source` : 'expanded-v2';
     const pdfUrl = localPreview ? `../materials/lesson-${dayNumber(id)}/${file}` : `https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=${pdfVersion}`;
     const response = await fetch(pdfUrl);
     if (!response.ok) throw new Error("Download unavailable");
@@ -599,7 +599,7 @@ function render(force = false, scroll = true) {
   if (!scroll) return;
   const resolvedSection = view==='lesson' || (view==='pack' && panel==='notes') ? expandedAnchor(packId ?? 1,sectionId) : sectionId;
   const section = view==='lesson' && day01HandoutSection(content,sectionId)
-    || view==="pack" && importedHandouts[packId] && importedHandoutSection(content,sectionId)
+    || view==="pack" && importedHandouts[packId] && importedHandoutSection(content,sectionId,packId)
     || resolvedSection && document.getElementById(resolvedSection);
   if (section) section.scrollIntoView({block:"start"});
   else window.scrollTo(0,0);

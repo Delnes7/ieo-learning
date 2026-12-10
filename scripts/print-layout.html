@@ -55,7 +55,7 @@
       if (day===1) mountDay01Handout(sheet);
       else if (importedHandouts[day]) mountImportedHandout(sheet,day);
       else setupExpanded(sheet,day,'local-reading-preview');
-      if(mode==='notes' && anchor) (day===1 ? day01HandoutSection(sheet,anchor) : importedHandouts[day] ? importedHandoutSection(sheet,anchor) : document.getElementById(anchor))?.scrollIntoView();
+      if(mode==='notes' && anchor) (day===1 ? day01HandoutSection(sheet,anchor) : importedHandouts[day] ? importedHandoutSection(sheet,anchor,day) : document.getElementById(anchor))?.scrollIntoView();
       else window.scrollTo(0,0);
     }
     function renderPrintLayout() {

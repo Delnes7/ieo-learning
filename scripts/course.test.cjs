@@ -43,8 +43,10 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.figure).length,2);
   assert.equal(day03.homework_pes_equilibrium.questions.filter(q=>q.dataTable).length,2);
   const day04 = course.packAssessments(4);
-  assert.deepEqual(Object.keys(day04),['warmup_pes_market','practice_surplus','homework_surplus']);
+  assert.deepEqual(Object.keys(day04),['warmup_pes_market','practice_surplus_full','homework_surplus']);
   assert.equal(day04.warmup_pes_market.questions.map(q=>q.answer).join(','),'1,2,0,3,1,2,0');
+  assert.equal(day04.practice_surplus_full.questions.map(q=>q.answer).join(','),'1,2,0,3,1');
+  assert.equal(day04.practice_surplus_full.questions[0].options[1][0],'$25');
   assert.equal(day04.practice_surplus.questions.map(q=>q.answer).join(','),'0,1,2,3,0');
   assert.deepEqual(Array.from(day04.practice_surplus.questions[3].options[3]),['Rises','增加']);
   assert.equal(day04.homework_surplus.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,3,1,2,0');
