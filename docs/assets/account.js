@@ -43,6 +43,11 @@ function syncDescription(info) {
     info.lastSync ? `最近同步 ${studyDateText(info.lastSync)}` : "等待首次同步";
 }
 
+const studyPrivacy = `<details class="account-password">
+  <summary>数据与隐私</summary>
+  <p>绑定的老师可以查看学习进度、作答记录、学习页是否可见和最后在线时间。网站不会读取其他应用的内容。</p>
+</details>`;
+
 function accountPage(info) {
   const description = info.isTeacher ? "打开教师端，查看与你绑定的学生记录。" : info.user ?
     "在其他设备登录同一学生账号即可继续学习。" : "登录后，可学习老师已解锁的课程。";
@@ -56,6 +61,7 @@ function accountPage(info) {
       <div class="actions">${info.isTeacher ? '<a class="button primary" href="#teacher">打开教师端</a>' : '<a class="button primary" href="#home">返回学习台</a>'}
         <button class="button secondary" id="sync-now" type="button">立即同步</button><button class="button secondary" id="sign-out" type="button">退出登录</button></div>
       <p id="account-feedback" role="status" class="account-feedback"></p>
+      ${info.isStudent ? studyPrivacy : ""}
       <details class="account-password"><summary>修改密码</summary>
         <form id="change-password" class="sign-in-form">
           <label>新密码<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
@@ -66,13 +72,13 @@ function accountPage(info) {
   }
   const unavailable = info.status === "unavailable" || info.status === "loading";
   return `${heading}<section class="account-card">
-    <p class="account-status">学生登录后，绑定的老师可以看到学习页是否可见和最后在线时间。</p>
     <form id="sign-in" class="sign-in-form">
       <label>邮箱或学生用户名<input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required ${unavailable ? "disabled" : ""}></label>
       <label>密码<input name="password" type="password" autocomplete="current-password" required ${unavailable ? "disabled" : ""}></label>
       <button class="button primary" type="submit" ${unavailable ? "disabled" : ""}>登录</button>
     </form>
-    <p class="account-status" data-account-status></p><p id="account-feedback" class="account-feedback" role="status"></p></section>`;
+    <p class="account-status" data-account-status></p><p id="account-feedback" class="account-feedback" role="status"></p>
+    ${studyPrivacy}</section>`;
 }
 
 function teacherMaterials() {
