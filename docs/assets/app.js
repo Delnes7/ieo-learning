@@ -115,7 +115,7 @@ async function downloadLessonPdf(button) {
     const verified = await sync.refresh();
     if (!verified || syncInfo.user?.id !== accountId || !canUseLesson(syncInfo,id)) throw new Error("Download access unverified");
     const localPreview = ['localhost','127.0.0.1','::1'].includes(location.hostname) && location.pathname.startsWith('/docs/');
-    const pdfVersion = id === 1 ? 'day01-homework' : id===4 ? 'day04-full' : importedHandouts[id] ? `day${dayNumber(id)}-source` : 'expanded-v2';
+    const pdfVersion = id === 1 ? 'day01-homework' : id===5 ? 'targeted-05' : id===4 ? 'day04-full' : importedHandouts[id] ? `day${dayNumber(id)}-source` : 'expanded-v2';
     const pdfUrl = localPreview ? `../materials/lesson-${dayNumber(id)}/${file}` : `https://raw.githubusercontent.com/Delnes7/ieo-learning/main/materials/lesson-${dayNumber(id)}/${file}?v=${pdfVersion}`;
     const response = await fetch(pdfUrl);
     if (!response.ok) throw new Error("Download unavailable");
@@ -471,7 +471,10 @@ function renderPack(id,panel) {
     ["introduction","从生活出发"],["visual-guide","先看懂，再做题"],...lessonPacks[id].sections.map(({title},index)=>[`part-${index+1}`,title[1]]),
     ...(packTools[id]?[["experiment",packTools[id].title]]:[]),["vocabulary","核心词汇"]];
   content.innerHTML = `${packHeader(id)}<nav class="actions pack-nav" aria-label="本课练习与下载">
-    ${Object.entries(groups).filter(([key])=>!imported || key!==assessmentKey(id,"practice")).map(([key,group])=>`<a class="button ${key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${group.name}</a>`).join("")}
+    ${Object.entries(groups).filter(([key])=>!imported || key!==assessmentKey(id,"practice")).map(([key,group])=>{
+      const pretest = key===assessmentKey(id,"warmup") && group.name==="课前测";
+      return `<a class="button ${pretest || key==="practice"?"primary":"secondary"}" href="${scope.quizHref(key)}">${pretest?"在线课前测":group.name}</a>`;
+    }).join("")}
     <a class="button secondary" href="${scope.review}">错题本</a>
     ${lessonMaterials[id].files.map(file=>pdfButton(file)).join("")}
   </nav><p id="pdf-feedback" class="account-feedback" role="status"></p>

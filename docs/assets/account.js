@@ -79,9 +79,11 @@ function teacherMaterials() {
     const day = index + 1;
     const material = lessonMaterials[day];
     const status = material ? "可预览" : mode === "比赛" ? "比赛日程" : "资料待制作";
+    const pretest = material?.activities.find(([label])=>label==="课前测");
     const actions = material ? `<div class="actions">
-      <a class="button primary small" href="${material.notes}">互动讲义</a>
-      ${material.activities.map(([label,href]) => `<a class="button secondary small" href="${href}">${label}</a>`).join("")}
+      ${pretest ? `<a class="button primary small" href="${pretest[1]}">在线课前测</a>` : ""}
+      <a class="button ${pretest?"secondary":"primary"} small" href="${material.notes}">互动讲义</a>
+      ${material.activities.filter(activity=>activity!==pretest).map(([label,href]) => `<a class="button secondary small" href="${href}">${label}</a>`).join("")}
       ${material.files.map(file => pdfButton(file,"secondary small")).join("")}
     </div><p class="account-feedback" data-download-feedback role="status"></p>` : "";
     return `<li class="teacher-material-row">

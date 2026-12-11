@@ -52,7 +52,10 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.equal(day04.homework_surplus.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,3,1,2,0');
   assert.ok(day04.warmup.questions.length && day04.practice.questions.length && day04.homework.questions.length);
   const day05 = course.packAssessments(5);
-  assert.deepEqual(Object.keys(day05),['warmup_welfare','practice_intervention','homework_intervention']);
+  assert.deepEqual(Object.keys(day05),['warmup_targeted','practice_intervention','homework_intervention']);
+  assert.equal(day05.warmup_targeted.questions.map(q=>q.answer).join(','),'1,2,0,3,1,2,0');
+  assert.equal(day05.warmup_targeted.questions[0].figure,'day05-targeted-market.png');
+  assert.equal(day05.warmup_targeted.questions[1].figure,'day05-targeted-market.png');
   assert.equal(day05.warmup_welfare.questions.map(q=>q.answer).join(','),'0,1,2,3,0,1,2');
   assert.equal(day05.practice_intervention.questions.map(q=>q.answer).join(','),'1,2,0,3,1');
   assert.equal(day05.homework_intervention.questions.map(q=>q.answer).join(','),'2,0,1,3,0,2,1,3,2,0');

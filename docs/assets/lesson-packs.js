@@ -35,7 +35,7 @@ const revisedAssessmentKeys = {
   2:{practice:"practice_yed_xed",homework:"homework_yed_xed"},
   3:{warmup:"warmup_elasticity",practice:"practice_pes_equilibrium",homework:"homework_pes_equilibrium"},
   4:{warmup:"warmup_pes_market",practice:"practice_surplus_full",homework:"homework_surplus"},
-  5:{warmup:"warmup_welfare",practice:"practice_intervention",homework:"homework_intervention"}
+  5:{warmup:"warmup_targeted",practice:"practice_intervention",homework:"homework_intervention"}
 };
 
 function assessmentKey(id,key) {
@@ -98,6 +98,9 @@ function packAssessments(id) {
       questions:{2:day02Homework,3:day03Homework,4:day04Homework,5:day05Homework}[id]
     };
   }
+  if (id===5) Object.defineProperty(result,"warmup_welfare",{value:{
+    ...result[revised.warmup],name:"课前测（旧版综合题）",questions:day05PreviousPretest
+  }});
   if (id===4) Object.defineProperty(result,"practice_surplus",{value:{
     ...result[revised.practice],name:"自学练习（旧讲义）",
     questions:day04PreviousQuestions.map(([en,zh,options,answer],index)=>({
