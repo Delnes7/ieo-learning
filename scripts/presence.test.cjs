@@ -10,7 +10,7 @@ function fixture() {
   const navigator = {onLine:true}, timers = new Map(), calls = [];
   const badge = {dataset:{}}, seen = {}, responses = [];
   root.dataset = {};
-  root.querySelectorAll = () => [{dataset:{presence:'s'},querySelector:key=>key==='[data-online]'?badge:seen}];
+  root.querySelectorAll = selector => selector !== "[data-presence]" ? [] : [{dataset:{presence:'s'},querySelector:key=>key==='[data-online]'?badge:seen}];
   const create = vm.runInNewContext(source+'\ncreatePresence',{
     window,document,navigator,AbortController,setTimeout,clearTimeout,
     crypto:{randomUUID:()=> 'tab'},setInterval:(f,ms)=>timers.set(ms,f),

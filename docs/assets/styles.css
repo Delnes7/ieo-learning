@@ -677,3 +677,13 @@ details p { color: var(--ink); margin-top: 5px; }
 .presence-badge[data-online="online"] { color: #126648; background: #def6eb; }
 .presence-badge[data-online="error"] { color: #885008; background: #fff1d8; }
 .presence-note { color: var(--muted); font-size: .875rem; margin: 10px 0 0; }
+.presence-history { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #f8f6fc; }
+.presence-history summary { cursor: pointer; color: var(--purple); font-weight: 700; }
+.presence-history [data-intervals] { margin-top: 12px; max-height: 21rem; overflow: auto; font-size: .9rem; }
+.presence-history ol { margin: 0; padding: 0; list-style: none; }
+.presence-history li {
+  display: flex; gap: 12px; align-items: center; padding: 10px 0;
+  border-top: 1px solid var(--border); font-variant-numeric: tabular-nums;
+}
+.presence-history [data-state="online"] { color: #126648; background: #def6eb; }
+.presence-period > span { display: inline-block; }

@@ -45,7 +45,7 @@ function syncDescription(info) {
 
 const studyPrivacy = `<details class="account-password">
   <summary>数据与隐私</summary>
-  <p>绑定的老师可以查看学习进度、作答记录、学习页是否可见和最后在线时间。网站不会读取其他应用的内容。</p>
+  <p>绑定的老师可以查看学习进度、作答记录、学习页是否可见、最后在线时间和近 72 小时的上下线记录。网站不会读取其他应用的内容。</p>
 </details>`;
 
 function accountPage(info) {
@@ -167,6 +167,11 @@ function teacherPage(info,{materials = false} = {}) {
         <span class="presence-badge" data-online="loading" role="status">正在检测</span>
       </div>
       <p class="presence-note">每 10 秒刷新。在线表示至少一个设备的学习页可见，无法判断是否正在阅读。</p>
+      <details class="presence-history" data-history="${escapeAccountText(link.student_id)}">
+        <summary>近 3 天上下线记录</summary>
+        <p class="presence-note">最近 72 小时 · 按本机时间显示。约号表示根据 55 秒超时推算，首次记录前的时段不计入。</p>
+        <div data-intervals>正在读取记录…</div>
+      </details>
       <section class="teacher-access"><h3>课程解锁</h3><ul>${courses}</ul><p class="account-feedback" data-access-feedback role="status"></p></section>
       <div class="teacher-stats">
         <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>

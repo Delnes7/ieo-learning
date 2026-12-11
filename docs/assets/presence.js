@@ -20,7 +20,7 @@ function createPresence(client, config, root) {
         body:JSON.stringify(body)
       });
       if (!result.ok) throw new Error("Presence unavailable");
-      if (name === "ieo_student_presence") return await result.json();
+      if (name !== "ieo_report_presence") return await result.json();
     } finally { clearTimeout(timeout); }
   }
 
@@ -43,8 +43,70 @@ function createPresence(client, config, root) {
     }
   }
 
+  // Only request history for expanded cards. Never persist it on the device.
+  const historyRequests = new WeakMap();
+  const timeFormat = new Intl.DateTimeFormat("zh-CN",{
+    month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+  });
+  function formatTime(value,estimated) {
+    return (estimated ? "约 " : "") + timeFormat.format(new Date(value));
+  }
+  async function loadHistory(card) {
+    const output = card.querySelector("[data-intervals]");
+    const token = {};
+    historyRequests.set(card,token);
+    if (!watching) {
+      output.textContent = "暂时无法读取记录，请联网后重试。";
+      return;
+    }
+    const valid = ()=>watching && card.open && card.isConnected && historyRequests.get(card)===token;
+    try {
+      const rows = await rpc("ieo_presence_history",{p_student:card.dataset.history});
+      if (!valid()) return;
+      if (!rows.length) {
+        output.textContent = "暂无记录。学生首次打开学习页后开始记录。";
+        return;
+      }
+      const list = document.createElement("ol");
+      for (const row of rows) {
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        label.className = "presence-badge";
+        label.dataset.state = row.online ? "online" : "offline";
+        label.textContent = row.online ? "在线" : "离线";
+        const period = document.createElement("span");
+        const start = formatTime(row.started_at,row.estimated_start);
+        const end = row.ended_at ? formatTime(row.ended_at,row.estimated_end) : "现在";
+        const from = document.createElement("span");
+        const to = document.createElement("span");
+        from.textContent = start;
+        to.textContent = "至 " + end;
+        period.className = "presence-period";
+        period.append(from," ",to);
+        if (row.clipped) period.append("（仅显示近 72 小时）");
+        item.append(label,period);
+        list.append(item);
+      }
+      const scroll = output.scrollTop;
+      output.replaceChildren(list);
+      output.scrollTop = scroll;
+    } catch {
+      if (valid()) output.textContent = "暂时无法读取记录，稍后会自动重试。";
+    }
+  }
+  root.addEventListener("toggle",event=>{
+    const card = event.target;
+    if (!card.matches?.("[data-history]")) return;
+    if (card.open) loadHistory(card);
+    else {
+      historyRequests.delete(card);
+      card.querySelector("[data-intervals]").textContent = "正在读取记录…";
+    }
+  },true);
+
   async function poll() {
     if (!watching) return;
+    for (const card of root.querySelectorAll("[data-history][open]")) loadHistory(card);
     const id = ++request;
     try {
       const rows = await rpc("ieo_student_presence",{});
@@ -73,6 +135,7 @@ function createPresence(client, config, root) {
       request++;
       status = navigator.onLine ? "loading" : "error";
       if (watching) poll();
+      else for (const card of root.querySelectorAll("[data-history][open]")) loadHistory(card);
     }
     if (info?.isTeacher && root.dataset.view === "teacher") {
       if (!navigator.onLine) status = "error";
