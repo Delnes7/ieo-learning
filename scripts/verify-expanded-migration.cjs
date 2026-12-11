@@ -177,6 +177,39 @@ async function main() {
     await db.query('select public.ieo_set_lesson_access($1,6::smallint,false)', [student]);
     await asUser(student);
     await assert.rejects(record(student,6,'attempt','practice_externalities',null,[0,2,1,3,0]), {code:'42501'});
+    // A hidden tab cannot take another tab offline or replay an older heartbeat.
+    const report = (page,revision,visible) => db.query(
+      'select public.ieo_report_presence($1,$2,$3)',[page,revision,visible]);
+    const presence = async () => (await db.query('select * from public.ieo_student_presence()')).rows;
+    await report(student,1,true);
+    await report(outsider,1,true);
+    await report(student,3,false);
+    await report(student,2,true);
+    assert.equal((await presence()).length,0);
+    await assert.rejects(db.query('delete from ieo_presence.pages'),{code:'42501'});
+    await asUser(outsider);
+    assert.equal((await presence()).length,0);
+    await assert.rejects(report(outsider,4,true),{code:'42501'});
+    await asUser(teacher);
+    await assert.rejects(report(teacher,1,true),{code:'42501'});
+    const [seen] = await presence();
+    assert.equal(seen.student_id,student);
+    assert.equal(seen.online,true);
+    await asUser(student);
+    await report(outsider,2,false);
+    await asUser(teacher);
+    assert.equal((await presence())[0].online,false);
+    await asUser(student);
+    await report(student,4,true);
+    await db.exec("reset role; update ieo_presence.pages set seen_at=now()-interval '56 seconds';");
+    await asUser(teacher);
+    const [expired] = await presence();
+    assert.equal(expired.online,false);
+    assert.ok(expired.last_seen);
+    await db.exec('reset role; set role anon;');
+    await assert.rejects(presence(),{code:'42501'});
+    await assert.rejects(report(student,5,true),{code:'42501'});
+    console.log('Presence isolation, revision order, multiple tabs and timeout passed.');
     console.log('Migration preserves old events, accepts new entries and keeps access and relock enforcement.');
   } finally {
     await db.close();

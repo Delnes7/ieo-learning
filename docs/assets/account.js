@@ -66,6 +66,7 @@ function accountPage(info) {
   }
   const unavailable = info.status === "unavailable" || info.status === "loading";
   return `${heading}<section class="account-card">
+    <p class="account-status">学生登录后，绑定的老师可以看到学习页是否可见和最后在线时间。</p>
     <form id="sign-in" class="sign-in-form">
       <label>邮箱或学生用户名<input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required ${unavailable ? "disabled" : ""}></label>
       <label>密码<input name="password" type="password" autocomplete="current-password" required ${unavailable ? "disabled" : ""}></label>
@@ -152,7 +153,14 @@ function teacherPage(info,{materials = false} = {}) {
         <button type="button" class="button ${unlocked ? "secondary" : "primary"} small" data-access-student="${escapeAccountText(link.student_id)}" data-access-lesson="${lessonId}" data-unlocked="${unlocked}">${unlocked ? "锁定" : "解锁"}第 ${lessonId} 课</button></li>`;
     }).join("");
     return `<section class="teacher-card">
-      <div class="student-heading"><div><h2>${escapeAccountText(link.student_label)}</h2><p>${last ? `最近活动 ${studyDateText(last)}` : "还没有学习记录"}</p></div><span class="tag lilac">第 1 课</span></div>
+      <div class="student-heading" data-presence="${escapeAccountText(link.student_id)}">
+        <div><h2>${escapeAccountText(link.student_label)}</h2>
+          <p data-seen>正在获取在线状态…</p>
+          <p>${last ? `最近学习记录 ${studyDateText(last)}` : "还没有学习记录"}</p>
+        </div>
+        <span class="presence-badge" data-online="loading" role="status">正在检测</span>
+      </div>
+      <p class="presence-note">每 10 秒刷新。在线表示至少一个设备的学习页可见，无法判断是否正在阅读。</p>
       <section class="teacher-access"><h3>课程解锁</h3><ul>${courses}</ul><p class="account-feedback" data-access-feedback role="status"></p></section>
       <div class="teacher-stats">
         <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>

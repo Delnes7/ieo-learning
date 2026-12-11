@@ -14,12 +14,14 @@ const cloudClient = location.protocol === "file:" || !window.supabase || typeof 
   ? null : window.supabase.createClient(studyCloudConfig.url,studyCloudConfig.key,{auth:{detectSessionInUrl:false}});
 const sync = createStudySync(cloudClient,updateStudy,{prefix:"ieo-study-v2"});
 let syncInfo = sync.snapshot();
+const presence = cloudClient ? createPresence(cloudClient,studyCloudConfig,content) : null;
 
 function save() {
   if (syncInfo.isStudent && canUseLesson(syncInfo)) sync.writeDrafts(syncInfo.user.id,state.drafts);
 }
 
 function updateSyncLabels() {
+  presence?.update(syncInfo);
   const status = syncDescription(syncInfo);
   document.getElementById("study-sync-status").textContent = status;
   content.querySelectorAll("[data-account-status]").forEach(element => { element.textContent = status; });
