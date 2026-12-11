@@ -94,7 +94,7 @@ const lessonMaterials = {
   ...Object.fromEntries(Object.keys(lessonPacks).map(Number).map(id => [id,{
     notes:packHref(id),
     activities:Object.entries(packAssessments(id)).map(([key,group]) => [group.name,packHref(id,key)]),
-    files:[packFile(id,"handout"),...([3,4,5].includes(id)?[`IEO_Day${dayNumber(id)}_Pretest.pdf`,`IEO_Day${dayNumber(id)}_Homework.pdf`]:id===2?["IEO_Day02_Homework.pdf"]:[]),packFile(id,"answers")]
+    files:[packFile(id,"handout"),...([3,4,5,6].includes(id)?[`IEO_Day${dayNumber(id)}_Pretest.pdf`,`IEO_Day${dayNumber(id)}_Homework.pdf`]:id===2?["IEO_Day02_Homework.pdf"]:[]),packFile(id,"answers")]
   }]))
 };
 const publishedLessons = Object.keys(lessonMaterials).map(Number);

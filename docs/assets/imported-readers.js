@@ -37,6 +37,15 @@ const importedHandouts = {
       ['s6','什么是补贴？'], ['s7','补贴与福利'], ['s8','最高限价'], ['s9','最低限价'],
       ['s10','价格管制与福利实验'], ['s11','政策比较与解题顺序'], ['s12','常见错误'], ['s14','知识导图']
     ]
+  },
+  6: {
+    markup:day06Markup,styles:day06Styles,initialize:initializeDay06Handout,
+    listId:'goal-list',goalCount:7,
+    sections:[
+      ['s0','学习目标'], ['s1','市场失灵'], ['s2','私人、外部与社会成本收益'],
+      ['s3','四种外部性'], ['s4','社会最优与无谓损失'], ['s5','纠正外部性'],
+      ['s6','其他市场失灵'], ['s7','常见错误'], ['s9','知识导图']
+    ]
   }
 };
 
@@ -54,6 +63,9 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
     main { display: block; padding: clamp(12px, 4vw, 28px); }
     nav { display: none; }
     section, h2[id] { scroll-margin-top: 5rem; }
+    .day06-page { color: var(--ink); overflow-wrap: anywhere; }
+    .day06-page :is(input,progress) { accent-color: var(--blue); }
+    .day06-page select { max-width: 100%; }
     .day04-page { color: var(--ink); }
     .day04-page section { padding: clamp(12px, 4vw, 24px); border: 1px solid var(--line); }
     .day04-page h2 { border-color: var(--line); }
@@ -69,6 +81,9 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
       header .small { color: var(--muted); }
       main { padding: 0; }
       .day04-page input[type=range], .day05-page input[type=range], .day05-page button { display: none; }
+      .day06-page :is(input[type=range],button) { display: none; }
+      .day06-page :is(svg,.formula,.stats,tr) { break-inside: avoid; }
+      .day06-page :is(h1,h2,h3) { break-after: avoid; }
       .day05-page :is(h1,h2,h3) { break-after: avoid; }
       .day05-page :is(svg,.formula,.stats5) { break-inside: avoid; }
       .day04-page .formula, .day04-page svg { break-inside: avoid; }

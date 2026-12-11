@@ -3,7 +3,7 @@ const {readFileSync} = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","day04-handout","day04-assessments","day05-handout","day05-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
+const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","day04-handout","day04-assessments","day05-handout","day05-assessments","day06-handout","day06-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
 const source = scripts.map(name=>readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),"utf8")).join("\n");
 const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments,assessmentKey})",{window:{}});
 
@@ -51,6 +51,13 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.deepEqual(Array.from(day04.practice_surplus.questions[3].options[3]),['Rises','增加']);
   assert.equal(day04.homework_surplus.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,3,1,2,0');
   assert.ok(day04.warmup.questions.length && day04.practice.questions.length && day04.homework.questions.length);
+  const day06 = course.packAssessments(6);
+  assert.deepEqual(Object.keys(day06),['warmup_surplus_policy','practice_externalities','homework_externalities']);
+  assert.equal(day06.warmup_surplus_policy.questions.map(q=>q.answer).join(','),'1,2,0,3,1,2,0');
+  assert.equal(day06.practice_externalities.questions.map(q=>q.answer).join(','),'0,2,1,3,0');
+  assert.equal(day06.homework_externalities.questions.map(q=>q.answer).join(','),'2,0,3,1,2,0,3,1,2,0');
+  assert.equal(day06.warmup_surplus_policy.questions[0].figure,'day06-pretest.png');
+  assert.equal(day06.homework_externalities.questions[2].figure,'day06-homework.png');
   const day05 = course.packAssessments(5);
   assert.deepEqual(Object.keys(day05),['warmup_targeted','practice_intervention','homework_intervention']);
   assert.equal(day05.warmup_targeted.questions.map(q=>q.answer).join(','),'1,2,0,3,1,2,0');

@@ -35,7 +35,8 @@ const revisedAssessmentKeys = {
   2:{practice:"practice_yed_xed",homework:"homework_yed_xed"},
   3:{warmup:"warmup_elasticity",practice:"practice_pes_equilibrium",homework:"homework_pes_equilibrium"},
   4:{warmup:"warmup_pes_market",practice:"practice_surplus_full",homework:"homework_surplus"},
-  5:{warmup:"warmup_targeted",practice:"practice_intervention",homework:"homework_intervention"}
+  5:{warmup:"warmup_targeted",practice:"practice_intervention",homework:"homework_intervention"},
+  6:{warmup:"warmup_surplus_policy",practice:"practice_externalities",homework:"homework_externalities"}
 };
 
 function assessmentKey(id,key) {
@@ -78,10 +79,10 @@ function packAssessments(id) {
     }
     if (revised.warmup) result[revised.warmup] = {
       name:"课前测",en:"Pretest",time:"10 分钟",
-      intro:id===3 ? "PED / YED / XED · 使用初始值法计算百分比变化。" : "每题选择一个答案。",
-      questions:{3:day03Pretest,4:day04Pretest,5:day05Pretest}[id]
+      intro:id===6 ? "剩余、无谓损失与政府干预 · 7 道单项选择题。" : id===3 ? "PED / YED / XED · 使用初始值法计算百分比变化。" : "每题选择一个答案。",
+      questions:{3:day03Pretest,4:day04Pretest,5:day05Pretest,6:day06Pretest}[id]
     };
-    const quickCheck = {2:day02Questions,3:day03Questions,4:day04Questions,5:day05Questions}[id];
+    const quickCheck = {2:day02Questions,3:day03Questions,4:day04Questions,5:day05Questions,6:day06Questions}[id];
     result[revised.practice] = {
       name:"自学练习",en:"Quick Check",time:"5 道单项选择题",
       intro:id===2 ? "独立完成以下5道自编题再提交；不替代今天的正式作业。" : "独立完成以下5道题再提交。",
@@ -93,9 +94,10 @@ function packAssessments(id) {
         2:"需求弹性综合练习 · 10 道单项选择题。使用初始值法，除非题目另有说明。",
         3:"PES / Market Equilibrium · 使用初始值法计算百分比变化。",
         4:"每题选择一个答案。",
-        5:"Choose ONE answer for each question. 每题选择唯一正确答案。"
+        5:"Choose ONE answer for each question. 每题选择唯一正确答案。",
+        6:"Externalities & Market Failure · 外部性与市场失灵 · 10 道单项选择题。"
       }[id],
-      questions:{2:day02Homework,3:day03Homework,4:day04Homework,5:day05Homework}[id]
+      questions:{2:day02Homework,3:day03Homework,4:day04Homework,5:day05Homework,6:day06Homework}[id]
     };
   }
   if (id===5) Object.defineProperty(result,"warmup_welfare",{value:{
