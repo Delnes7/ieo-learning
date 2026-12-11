@@ -27,6 +27,16 @@ const importedHandouts = {
       ['sec9','资源配置效率'], ['sec10','无谓损失'], ['sec11','市场价格变化与剩余'],
       ['sec12','常见错误'], ['sec14','知识导图']
     ]
+  },
+  5: {
+    markup:day05Markup,styles:day05Styles,initialize:initializeDay05Handout,
+    listId:'goal-list',goalCount:8,
+    sections:[
+      ['s0','学习目标'], ['s1','为什么政府要干预市场？'], ['s2','税收的类型'],
+      ['s3','间接税如何影响市场？'], ['s4','税负分配'], ['s5','税收收入与经济福利'],
+      ['s6','什么是补贴？'], ['s7','补贴与福利'], ['s8','最高限价'], ['s9','最低限价'],
+      ['s10','价格管制与福利实验'], ['s11','政策比较与解题顺序'], ['s12','常见错误'], ['s14','知识导图']
+    ]
   }
 };
 
@@ -48,7 +58,7 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
     .day04-page section { padding: clamp(12px, 4vw, 24px); border: 1px solid var(--line); }
     .day04-page h2 { border-color: var(--line); }
     .day04-page .metric { background: #f1ebfa; }
-    .day04-page input[type=range] { accent-color: var(--blue); }
+    .day04-page input[type=range], .day05-page input[type=range] { accent-color: var(--blue); }
     .formula { background: #f1ebfa; overflow-x: auto; }
     input[type=checkbox] { accent-color: var(--blue); }
     @media screen and (max-width: 600px) {
@@ -58,7 +68,9 @@ function mountImportedHandout(container, day, goals = [], onGoalChange) {
       .handout-page, header { background: white; color: var(--ink); }
       header .small { color: var(--muted); }
       main { padding: 0; }
-      .day04-page input[type=range] { display: none; }
+      .day04-page input[type=range], .day05-page input[type=range], .day05-page button { display: none; }
+      .day05-page :is(h1,h2,h3) { break-after: avoid; }
+      .day05-page :is(svg,.formula,.stats5) { break-inside: avoid; }
       .day04-page .formula, .day04-page svg { break-inside: avoid; }
     }`;
   const page = document.createElement('div');

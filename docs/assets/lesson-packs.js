@@ -34,7 +34,8 @@ function rotateQuestion(question,position) {
 const revisedAssessmentKeys = {
   2:{practice:"practice_yed_xed",homework:"homework_yed_xed"},
   3:{warmup:"warmup_elasticity",practice:"practice_pes_equilibrium",homework:"homework_pes_equilibrium"},
-  4:{warmup:"warmup_pes_market",practice:"practice_surplus_full",homework:"homework_surplus"}
+  4:{warmup:"warmup_pes_market",practice:"practice_surplus_full",homework:"homework_surplus"},
+  5:{warmup:"warmup_welfare",practice:"practice_intervention",homework:"homework_intervention"}
 };
 
 function assessmentKey(id,key) {
@@ -78,22 +79,23 @@ function packAssessments(id) {
     if (revised.warmup) result[revised.warmup] = {
       name:"课前测",en:"Pretest",time:"10 分钟",
       intro:id===3 ? "PED / YED / XED · 使用初始值法计算百分比变化。" : "每题选择一个答案。",
-      questions:id===3 ? day03Pretest : day04Pretest
+      questions:{3:day03Pretest,4:day04Pretest,5:day05Pretest}[id]
     };
-    const quickCheck = {2:day02Questions,3:day03Questions,4:day04Questions}[id];
+    const quickCheck = {2:day02Questions,3:day03Questions,4:day04Questions,5:day05Questions}[id];
     result[revised.practice] = {
       name:"自学练习",en:"Quick Check",time:"5 道单项选择题",
       intro:id===2 ? "独立完成以下5道自编题再提交；不替代今天的正式作业。" : "独立完成以下5道题再提交。",
       questions:quickCheck.map(([en,zh,options,answer,explanation])=>({source:id,en,zh,options,answer,explanation}))
     };
     result[revised.homework] = {
-      name:"课后作业",en:"Homework",time:id===4 ? "20 分钟" : "15–20 分钟",
+      name:"课后作业",en:"Homework",time:id>=4 ? "20 分钟" : "15–20 分钟",
       intro:{
         2:"需求弹性综合练习 · 10 道单项选择题。使用初始值法，除非题目另有说明。",
         3:"PES / Market Equilibrium · 使用初始值法计算百分比变化。",
-        4:"每题选择一个答案。"
+        4:"每题选择一个答案。",
+        5:"Choose ONE answer for each question. 每题选择唯一正确答案。"
       }[id],
-      questions:{2:day02Homework,3:day03Homework,4:day04Homework}[id]
+      questions:{2:day02Homework,3:day03Homework,4:day04Homework,5:day05Homework}[id]
     };
   }
   if (id===4) Object.defineProperty(result,"practice_surplus",{value:{
