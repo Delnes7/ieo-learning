@@ -82,21 +82,23 @@ function accountPage(info) {
 }
 
 function teacherMaterials() {
-  const rows = calendar.map(([title,en,mode],index) => {
+  const rows = calendar.map(([title,en],index) => {
     const day = index + 1;
     const material = lessonMaterials[day];
-    const status = material ? "可预览" : mode === "比赛" ? "比赛日程" : "资料待制作";
-    const pretest = material?.activities.find(([label])=>label==="课前测");
-    const actions = material ? `<div class="actions">
+    if (!material) return `<li class="teacher-material-row"><div class="material-heading">
+      <span class="day-number">${dayNumber(day)}</span><div class="day-name"><strong>${title}</strong><small lang="en">${en}</small></div>
+    </div></li>`;
+    const pretest = material.activities.find(([label])=>label==="课前测");
+    const actions = `<div class="actions">
       ${pretest ? `<a class="button primary small" href="${pretest[1]}">在线课前测</a>` : ""}
       <a class="button ${pretest?"secondary":"primary"} small" href="${material.notes}">互动讲义</a>
       ${material.activities.filter(activity=>activity!==pretest).map(([label,href]) => `<a class="button secondary small" href="${href}">${label}</a>`).join("")}
       ${material.files.map(file => pdfButton(file,"secondary small")).join("")}
-    </div><p class="account-feedback" data-download-feedback role="status"></p>` : "";
+    </div><p class="account-feedback" data-download-feedback role="status"></p>`;
     return `<li class="teacher-material-row">
       <div class="material-heading"><span class="day-number">${dayNumber(day)}</span>
         <div class="day-name"><strong>${title}</strong><small lang="en">${en}</small></div>
-        <span class="day-date">${dateFor(day)}</span><span class="tag ${material ? "green" : "lilac"}">${status}</span>
+        <span class="day-date">${dateFor(day)}</span><span class="tag green">可预览</span>
       </div>${actions}
     </li>`;
   }).join("");
@@ -140,7 +142,7 @@ function teacherPage(info,{materials = false} = {}) {
           byTopic.set(topic,(byTopic.get(topic) ?? 0)+1);
         }
       }
-      const status = progress.completed ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
+      const status = homeworkSubmitted(progress,id) ? "已完成" : events.some(event=>event.lesson_id===id) ? "学习中" : "未开始";
       const score = key => progress.attempts[key]
         ? teacherAttemptDetails(groups[key],progress.attempts[key])
         : "未提交";
@@ -148,7 +150,7 @@ function teacherPage(info,{materials = false} = {}) {
       const expanded = studyCloudConfig.expandedSyncEnabled && expandedHandouts[id]
         ? [id===1?"—":imported?imported.goalCount ? `${progress.goals.filter(goal=>goal>=importedGoalOffset && goal<importedGoalOffset+imported.goalCount).length} / ${imported.goalCount}` : "—" : `${progress.goals.filter(goal=>goal>=80 && goal<90).length} / ${expandedHandouts[id].goalCount}`,score(id===1?"day01_handout_check":"expanded_application")]
         : studyCloudConfig.expandedSyncEnabled ? ['—','—'] : [];
-      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score(assessmentKey(id,"warmup")),score(assessmentKey(id,"practice")),score(id===1?"homework_ped":assessmentKey(id,"homework")),...expanded];
+      return [`第 ${id} 天 · ${calendar[id-1][0]}`,status,score(assessmentKey(id,"warmup")),score(assessmentKey(id,"practice")),score(homeworkKey(id)),...expanded];
     });
     recent.sort((a,b)=>Date.parse(b.attempt.submittedAt)-Date.parse(a.attempt.submittedAt) || b.attempt.id.localeCompare(a.attempt.id));
     const ranks = [...byTopic.entries()].sort((a,b) => b[1]-a[1]);
@@ -174,7 +176,7 @@ function teacherPage(info,{materials = false} = {}) {
       </details>
       <section class="teacher-access"><h3>课程解锁</h3><ul>${courses}</ul><p class="account-feedback" data-access-feedback role="status"></p></section>
       <div class="teacher-stats">
-        <div><span>课程状态</span><strong>${progress.completed ? "已完成" : events.length ? "学习中" : "未开始"}</strong></div>
+        <div><span>课程状态</span><strong>${homeworkSubmitted(progress,studyLesson) ? "已完成" : events.some(event=>event.lesson_id===studyLesson) ? "学习中" : "未开始"}</strong></div>
         <div><span>旧版目标</span><strong>${progress.goals.filter(goal=>goal<80).length} / ${objectives.length}</strong></div>
         <div><span>待复习错题</span><strong>${Object.keys(progress.errors).length} 道</strong></div>
       </div>

@@ -3,16 +3,16 @@ const {readFileSync} = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","day04-handout","day04-assessments","day05-handout","day05-assessments","day06-handout","day06-assessments","lesson-packs","packs-micro","packs-macro","packs-finance","packs-review"];
+const scripts = ["practice","course","day02-handout","day02-homework","day03-handout","day03-assessments","day04-handout","day04-assessments","day05-handout","day05-assessments","day06-handout","day06-assessments","lesson-packs","packs-micro"];
 const source = scripts.map(name=>readFileSync(path.join(__dirname,`../docs/assets/${name}.js`),"utf8")).join("\n");
 const course = vm.runInNewContext(source + "\n({calendar,lessonPacks,packAssessments,videoAssignments,assessmentKey})",{window:{}});
 
-test("Every scheduled day has usable material and all assessments have valid items", () => {
+test("Only published lessons have handouts and assessments", () => {
   assert.equal(course.calendar.length,22);
-  for (let id=2; id<=22; id++) {
+  assert.deepEqual(Object.keys(course.lessonPacks),["2","3","4","5","6"]);
+  for (let id=2; id<=6; id++) {
     const pack = course.lessonPacks[id];
     assert.ok(pack && pack.goals.length >= 3 && pack.sections.length >= 2 && pack.teacher.length >= 2,id);
-    if (course.calendar[id-1][2] === "自学") assert.ok(course.videoAssignments[id]?.[1].startsWith("https:"),id);
     const groups = course.packAssessments(id);
     const seen = new Set();
     for (const key of Object.keys(groups)) {
@@ -69,7 +69,4 @@ test("Every scheduled day has usable material and all assessments have valid ite
   assert.equal(day05.warmup_welfare.questions[2].figure,'day05-pretest-q03.png');
   assert.equal(day05.homework_intervention.questions[3].figure,'day05-homework-q04.png');
   assert.ok(day05.warmup.questions.length && day05.practice.questions.length && day05.homework.questions.length);
-  assert.equal(course.packAssessments(20).practice.questions.length,30);
-  assert.equal(course.packAssessments(20).practice.timer,45);
-  assert.equal(course.packAssessments(21).practice.questions.length,16);
 });

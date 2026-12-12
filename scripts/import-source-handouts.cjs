@@ -6,7 +6,9 @@ const {marked} = require(process.env.MARKED_MODULE || 'marked');
 const root = path.join(__dirname,'../materials/source-handouts');
 const output = path.join(__dirname,'../docs/assets/source-handouts.js');
 const entries = {};
-for (let day=1; day<=21; day++) {
+const days = fs.readdirSync(root).map(name=>name.match(/^Day_(\d+)_Handout\.md$/))
+  .filter(Boolean).map(match=>Number(match[1])).sort((a,b)=>a-b);
+for (const day of days) {
   const n=String(day).padStart(2,'0');
   const text=fs.readFileSync(path.join(root,`Day_${n}_Handout.md`),'utf8');
   const header=text.match(/^# Day \d+ — (.+)\n## (.+)\n([^\n]+)/);
@@ -30,4 +32,4 @@ const answers=fs.readFileSync(path.join(root,'Teacher_Quick_Check_Answers.md'),'
 for(const block of answers){const day=Number(block.slice(0,2));entries[day].teacherAnswers=marked.parse(block.slice(block.indexOf('\n')+1));}
 if(Object.values(entries).some(item=>!item.teacherAnswers))throw Error('Missing teacher answers');
 fs.writeFileSync(output,`// Generated from materials/source-handouts; do not edit by hand.\nconst sourceHandouts = ${JSON.stringify(entries,null,2)};\n`);
-console.log('Imported 21 complete handouts and teacher answer sets.');
+console.log(`Imported ${days.length} complete handouts and teacher answer sets.`);

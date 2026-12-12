@@ -42,11 +42,11 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
   const video = videoAssignments[id];
   const imported = importedHandouts[id];
   if (imported || expandedHandouts[id]) return (imported ? '<div data-imported-handout></div>' : expandedNotes(id, [], {printing})) +
-    (printing || imported ? '' : legacyGoalRecord(id,progress.goals)) + (!printing && (teacher || mode==='自学') ? packAgenda(id) : "") + (printing ? "" : `<section class="lesson-section"><div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${progress.completed}">${progress.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div></section>` +
+    (printing || imported ? '' : legacyGoalRecord(id,progress.goals)) + (!printing && (teacher || mode==='自学') ? packAgenda(id) : "") + (printing ? "" : `<section class="lesson-section"><div class="complete-row"><span id="complete" role="status">${homeworkStatus(progress,id)}</span></div></section>` +
       (imported ? `<nav class="actions pack-nav" aria-label="本课练习"><a class="button primary" href="${packHref(id,assessmentKey(id,"practice"))}">自学练习</a><a class="button secondary" href="${packHref(id,assessmentKey(id,"homework"))}">课后作业</a></nav>` : ""));
   if (sourceHandouts[id]) return `<details class="lesson-section progress-details"><summary>学习进度记录</summary>${section("goals","Learning objectives","学习目标",`
     <ul class="objectives">${goals.map(([en,zh],index)=>`<li><label><input type="checkbox" name="goal" value="${index}" ${progress.goals.includes(index)?"checked":""}><span><strong>${zh}</strong><small lang="en">${en}</small></span></label></li>`).join("")}</ul>`)}</details>` +
-    sourceNotes(id,{teacher}) + (teacher || mode!=="辅导" ? packAgenda(id) : "") + packToolMarkup(id) + (printing ? "" : `<section class="lesson-section"><div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${progress.completed}">${progress.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div></section>`);
+    sourceNotes(id,{teacher}) + (teacher || mode!=="辅导" ? packAgenda(id) : "") + packToolMarkup(id) + (printing ? "" : `<section class="lesson-section"><div class="complete-row"><span id="complete" role="status">${homeworkStatus(progress,id)}</span></div></section>`);
   return `${section("goals","Learning objectives","学习目标",`
     <ul class="objectives">${goals.map(([en,zh],index)=>`<li><label>
       <input type="checkbox" name="goal" value="${index}" ${progress.goals.includes(index)?"checked":""}>
@@ -61,7 +61,7 @@ function packNotes(id,progress,{teacher = false,printing = false} = {}) {
     ${packToolMarkup(id)}
     ${section("vocabulary","Key terms","核心词汇",table(["English","中文"],terms))}
     ${printing ? "" : `<section class="lesson-section">
-      <div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${progress.completed}">${progress.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div>
+      <div class="complete-row"><span id="complete" role="status">${homeworkStatus(progress,id)}</span></div>
     </section>`}`;
 }
 

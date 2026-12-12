@@ -5,7 +5,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const source = pathToFileURL(path.join(__dirname,"print-layout.html")).href;
 const output = path.resolve(__dirname,process.env.IEO_PDF_DIR || "../materials");
-const days = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Array.from({length:22},(_,i)=>i+1);
+const days = process.argv.length > 2 ? process.argv.slice(2).map(Number) : null;
 const title = '<span style="font-size:9px;color:#594c68;font-family:Arial,sans-serif">IEO Learning Hub / JUNIOR-HL</span>';
 const pageNumber = '<span style="font-size:9px;color:#594c68;font-family:Arial,sans-serif"><span class="pageNumber"></span> / <span class="totalPages"></span></span>';
 
@@ -17,8 +17,10 @@ async function main() {
   });
   try {
     const page = await browser.newPage({viewport:{width:1024,height:900}});
-    for (const day of days) {
-      if (!Number.isInteger(day) || day<1 || day>22) throw new Error("Specify lesson numbers between 1 and 22.");
+    await page.goto(source);
+    const published = await page.evaluate(()=>[1,...Object.keys(lessonPacks).map(Number)]);
+    for (const day of days ?? published) {
+      if (!published.includes(day)) throw new Error(`Lesson ${day} is unpublished.`);
       const number = String(day).padStart(2,"0");
       const folder = path.join(output,`lesson-${number}`);
       await fs.mkdir(folder,{recursive:true});

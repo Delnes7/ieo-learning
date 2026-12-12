@@ -6,8 +6,8 @@ const vm = require('node:vm');
 const source = readFileSync(join(__dirname, '../docs/assets/visual-lessons.js'), 'utf8');
 const data = vm.runInNewContext(source + '\n({visualLessons, visualMath, visualGraph, formatLessonMath})');
 
-test('Every later lesson has a tailored visual explanation and worked steps', () => {
-  for (let day = 2; day <= 22; day++) {
+test('Every published follow-up lesson has a tailored visual explanation and worked steps', () => {
+  for (let day = 2; day <= 6; day++) {
     const lesson = data.visualLessons[day];
     assert.ok(lesson.lead && lesson.tip, `day ${day}`);
     assert.equal(lesson.compare.length, 2, `day ${day}`);

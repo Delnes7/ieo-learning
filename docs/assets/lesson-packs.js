@@ -18,13 +18,7 @@ function registerPack(id,lesson,questions) {
   };
 }
 
-const videoAssignments = {
-  7:["EconplusDal · Marginal and Average Cost Curves","https://www.youtube.com/watch?v=NCHQCLiZp-4","先根据讲义写出固定成本与可变成本，再用视频复习平均成本与边际成本。"],
-  8:["EconplusDal · Economies and Diseconomies of Scale","https://www.youtube.com/watch?v=fXSL39eKksA","记录两种内部规模经济及一种规模不经济。"],
-  14:["EconplusDal · Macroeconomics Year 1","https://www.econplusdal.com/videos/","在宏观课程中选 Fiscal Policy 与 Monetary Policy，分别写出一种政策工具。"],
-  15:["Khan Academy · Balancing a budget","https://www.khanacademy.org/college-careers-more/financial-literacy/xa6995ea67a8e9fdd%3Abudgeting-and-saving/xa6995ea67a8e9fdd%3Abudgeting/v/balancing-a-budget-fin-lit","记录一个收入减少时调整预算的方法。"],
-  21:["EconplusDal · Demand/Supply, Elasticity and Price Control Diagrams","https://www.econplusdal.com/videos/#diagram-videos","按今天错题选一段对应图像视频，再合上视频重画。"]
-};
+const videoAssignments = {};
 
 function rotateQuestion(question,position) {
   const shift = (question.source * 3 + position * 7) % 4;
@@ -61,16 +55,9 @@ function packAssessments(id) {
   };
   const result = Object.fromEntries(Object.entries(groups).map(([key,questions])=>{
     const names = {warmup:["课前测","Pre-class check","5–8 分钟"],practice:[calendar[id-1][2]==="自学"?"自学练习":"课堂练习","Practice","10–15 分钟"],homework:["课后作业","Homework","15–20 分钟"]};
-    if (id===20 && key==="practice") names.practice = ["原创计时练习","Original timed practice","45 分钟（自编练习）"];
-    if (id===21 && key==="practice") names.practice = ["计时复盘模拟","Timed review practice","25 分钟"];
-    if (id===22) {
-      names.warmup = ["赛前热身（可选）","Optional warm-up","5 分钟"];
-      names.practice = ["比赛流程自检","Exam-day check","5 分钟"];
-      names.homework = ["赛后复盘","Post-exam reflection","5 分钟"];
-    }
     const [name,en,time] = names[key];
-    return [key,{name,en,time,questions:questions.map(rotateQuestion),timer:key==="practice"?({20:45,21:25}[id]??0):0,
-      intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":id===20?"这是一组网站原有的自编计时练习，并非官方或全真试卷；实际考试规则以通知为准。":"先完成整组再查看解析。"}];
+    return [key,{name,en,time,questions:questions.map(rotateQuestion),
+      intro:key==="warmup"?"先闭卷完成，标出不确定的题。":key==="homework"?"独立作答。订正时写出用到的概念、公式或判断依据。":"先完成整组再查看解析。"}];
   }));
   const revised = revisedAssessmentKeys[id];
   if (revised) {

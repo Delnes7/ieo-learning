@@ -90,7 +90,7 @@ function setupExpanded(container,id,userId,hooks={}) {
 }
 
 // Keep the new application in the event decoder without changing existing quiz menus.
-for (let id=1;id<=21;id++) {
+for (const id of Object.keys(expandedHandouts).map(Number)) {
  const q=expandedHandouts[id].quiz, groups=id===1?quizzes:packAssessments(id);
  const question={en:q.question_en,zh:q.question_zh,options:q.options.map(o=>[o.en,o.zh]),answer:q.options.findIndex(o=>o.id===q.answer),explanation:q.feedback,hint:'先从题目条件中找出关键变量。',source:id};
  Object.defineProperty(groups,'expanded_application',{value:{name:'讲义应用题',en:'Application MCQ',time:'',intro:'提交后查看解析。',questions:[question]},configurable:true});

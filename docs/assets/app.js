@@ -29,7 +29,8 @@ function updateSyncLabels() {
   studyNav.hidden = !(syncInfo.isStudent || syncInfo.isTeacher);
   const requested = Number(content.dataset.requestedPack);
   const nextLesson = requested && canUseLesson(syncInfo,requested) ? requested :
-    publishedLessons.find(id => canUseLesson(syncInfo,id));
+    (syncInfo.isStudent && !syncInfo.isTeacher ? nextStudentLesson(syncInfo,publishedLessons) :
+      publishedLessons.find(id => canUseLesson(syncInfo,id)));
   studyNav.querySelector('[data-nav="lesson"]').href = nextLesson ? lessonMaterials[nextLesson].notes : "#schedule";
   document.getElementById("teacher-link").hidden = !syncInfo.isTeacher;
   document.getElementById("account-link").textContent = syncInfo.user ? "学习账号" : "登录";
@@ -63,7 +64,7 @@ function updateStudy(next) {
   if (switched || hasRoleChanged || accessChanged ||
       (view === "portal" && (previous.accessChecked !== next.accessChecked || previous.status !== next.status)) ||
       (view === "teacher" && (recordsChanged || rosterChanged || releasesChanged)) ||
-      ((view === "home" || view === "schedule") && releasesChanged) ||
+      ((view === "home" || view === "schedule") && (releasesChanged || recordsChanged)) ||
       (view === "pack" && packSession?.panel === "review" && JSON.stringify(oldPackState?.errors) !== JSON.stringify(packSession.state.errors)) ||
       (view === "pack" && Object.hasOwn(packSession?.scope.groups ?? {},packSession?.panel) &&
         !packSession.state.drafts[packSession.panel] &&
@@ -80,9 +81,7 @@ function updateStudy(next) {
       input.checked = state.goals.includes(Number(input.value));
     });
     document.getElementById("goal-summary").textContent = `${state.goals.filter(goal=>goal<80).length} / 7 项学习目标已掌握`;
-    const complete = document.getElementById("complete");
-    complete.setAttribute("aria-pressed",state.completed);
-    complete.textContent = state.completed ? "已完成 · 撤销" : "标记课程已完成";
+    document.getElementById("complete").textContent = homeworkStatus(state,studyLesson);
   }
   updateSyncLabels();
 }
@@ -138,18 +137,18 @@ async function downloadLessonPdf(button) {
     button.disabled = false;
   }
 }
-const lessonProgress = () => state.goals.filter(goal=>goal<80).length + Number(Boolean(state.attempts.practice)) + Number(Boolean(state.attempts.homework_ped));
-const progressBar = () => `<progress max="9" value="${lessonProgress()}" aria-label="第 1 课进度"></progress>`;
 const introHeading = (zh,en,detail) => `<header class="page-title"><p class="eyebrow" lang="en">${en}</p><h1>${zh}</h1>${detail ? `<p>${detail}</p>` : ""}</header>`;
 
 function calendarRows(start,end) {
   return calendar.slice(start-1,end).map(([zh,en,mode],offset) => {
     const day = start + offset;
-    const text = `<span class="day-number">${dayNumber(day)}</span><span class="day-name"><strong>${zh}</strong><small lang="en">${en}</small></span><span class="day-date">${dateFor(day)}</span><span class="tag ${mode==="自学" ? "green" : "lilac"}">${mode}</span>`;
+    const title = `<span class="day-number">${dayNumber(day)}</span><span class="day-name"><strong>${zh}</strong><small lang="en">${en}</small></span>`;
     const isPublished = publishedLessons.includes(day);
+    if (!isPublished) return `<div class="day-row">${title}</div>`;
+    const text = `${title}<span class="day-date">${dateFor(day)}</span><span class="tag ${mode==="自学" ? "green" : "lilac"}">${mode}</span>`;
     const available = isPublished && canUseLesson(syncInfo,day);
-    const badge = available ? (syncInfo.isTeacher ? "预览" : (day === studyLesson ? state : packStudy(day)).completed ? "已完成" : "开始学习") :
-      isPublished ? "待教师解锁" : day === 22 ? "比赛日程" : "计划";
+    const badge = available ? (syncInfo.isTeacher ? "预览" : homeworkSubmitted(day === studyLesson ? state : packStudy(day),day) ? "已完成" : "开始学习") :
+      "待教师解锁";
     return available ? `<a class="day-row available" href="${lessonMaterials[day].notes}">${text}<span class="row-link">${badge}</span></a>` :
       `<div class="day-row">${text}<span class="row-status">${badge}</span></div>`;
   }).join("");
@@ -173,40 +172,20 @@ function portalStatus() {
 }
 
 function dashboard() {
-  const later = publishedLessons.filter(id => id!==studyLesson && canUseLesson(syncInfo,id));
-  const ready = later.length ? `<section class="roadmap locked-roadmap"><div class="title-row"><h2>${syncInfo.isTeacher?"后续课程":"已解锁课程"}</h2></div>
-    <div class="course-list">${later.map(id=>calendarRows(id,id)).join("")}</div></section>` : "";
-  if (!canUseLesson(syncInfo) && later.length) {
-    return introHeading("学习台","STUDY DASHBOARD","选择已解锁的课程继续学习。") + ready;
-  }
-  if (!canUseLesson(syncInfo)) {
-    return `${lockedLesson()}<section class="roadmap locked-roadmap"><div class="title-row"><h2>课程路线</h2></div>
-      <div class="course-list">${calendarRows(1,4)}</div></section>`;
-  }
-  return `
-    <div class="dashboard-title"><div><p class="eyebrow" lang="en">IEO JUNIOR-HL</p><h1>22 天冲刺学习台</h1></div><span class="date-range">2026.11.29 – 12.20</span></div>
-    <div class="dashboard-grid">
-      <article class="hero">
-        <div class="hero-copy"><p class="eyebrow" lang="en">LESSON 01 <span></span> ${dateFor(1)}</p>
-          <h2>需求价格弹性</h2><p class="hero-english" lang="en">Price Elasticity of Demand</p>
-          <p class="hero-description">同样涨价 20%，为什么有的商品几乎照买，有的销量却大幅下降？</p>
-          <div class="actions"><a class="button primary" href="#lesson">${state.completed ? "复习第 1 课" : lessonProgress() ? "继续学习" : "开始学习"}</a>${pdfButton("lesson-01-ped.pdf","light")}</div><p id="pdf-feedback" class="account-feedback" role="status"></p>
-        </div>
-        <figure class="hero-chart"><figcaption><strong>需求曲线</strong><span lang="en">Demand curve</span></figcaption><canvas id="hero-plot" width="350" height="235" role="img" aria-label="涨价或降价使消费者沿向下倾斜的需求曲线移动"></canvas></figure>
-      </article>
-      <aside class="progress-card"><div><p class="eyebrow" lang="en">MY PROGRESS</p><h2>第 1 课进度</h2></div>
-        <div class="progress-count"><strong>${lessonProgress()}</strong><span> / 9 项</span></div>${progressBar()}
-        <ul><li><span>学习目标</span><strong>${state.goals.filter(goal=>goal<80).length}/7</strong></li><li><span>自学练习</span><strong>${state.attempts.practice ? state.attempts.practice.score+"/6" : "待完成"}</strong></li><li><span>课后作业</span><strong>${state.attempts.homework_ped ? state.attempts.homework_ped.score+"/10" : "待完成"}</strong></li></ul>
-      </aside>
-    </div>
-    <section class="quick-area" aria-label="学习工具">
-      <a href="#lesson/calculator" class="quick"><span class="quick-icon lilac" aria-hidden="true">%</span><span><strong>PED 计算器</strong><small>调整价格与需求量</small></span></a>
-      <a href="#lesson/demand-tool" class="quick"><span class="quick-icon green" aria-hidden="true">∿</span><span><strong>图像实验</strong><small>探索需求曲线与总收益</small></span></a>
-      <a href="#quiz/practice" class="quick"><span class="quick-icon peach" aria-hidden="true">✓</span><span><strong>自学练习</strong><small>6 道双语题 · 自动批改</small></span></a>
-    </section>
-    <section class="roadmap"><div class="title-row"><div><p class="eyebrow" lang="en">COURSE ROADMAP</p><h2>课程路线</h2></div><a class="button secondary small" href="#schedule">查看全部 22 天</a></div>
-      <div class="course-list">${calendarRows(1,4)}</div>
-    </section>${ready}`;
+  const unlocked = publishedLessons.filter(id => canUseLesson(syncInfo,id));
+  if (!unlocked.length) return lockedLesson();
+  const route = `<section class="roadmap"><div class="title-row"><h2>${syncInfo.isTeacher ? "已发布课程" : "已解锁课程"}</h2>
+    <a class="button secondary small" href="#schedule">查看全部 22 天</a></div>
+    <div class="course-list">${unlocked.map(id=>calendarRows(id,id)).join("")}</div></section>`;
+  if (syncInfo.isTeacher) return introHeading("学习台","STUDY DASHBOARD","") + route;
+  const day = nextStudentLesson(syncInfo,unlocked);
+  if (!day) return introHeading("所有课程已完成","STUDY DASHBOARD","目前已解锁的课程都已提交课后作业。") + route;
+  const [zh,en] = calendar[day-1];
+  return `${introHeading("学习台","STUDY DASHBOARD","")}
+    <article class="hero home-lesson"><div class="hero-copy">
+      <p class="eyebrow">第 ${day} 天</p><h2>${zh}</h2><p class="hero-english" lang="en">${en}</p>
+      <div class="actions"><a class="button primary" href="${lessonMaterials[day].notes}">进入课程</a></div>
+    </div></article>${route}`;
 }
 
 function schedule() {
@@ -222,7 +201,7 @@ function lesson() {
       <section class="lesson-section" id="next"><header class="section-title"><h2>独立练习</h2><p lang="en">Review and practice</p></header>
         <p id="goal-summary">${state.goals.filter(goal=>goal<80).length} / 7 项学习目标已掌握</p>
         <div class="actions"><a class="button secondary" href="#quiz/warmup">课前复习</a><a class="button primary" href="#quiz/practice">自学练习</a><a class="button secondary" href="#quiz/homework">课后作业</a></div>
-        <div class="complete-row"><button type="button" class="button secondary" id="complete" aria-pressed="${state.completed}">${state.completed ? "已完成 · 撤销" : "标记课程已完成"}</button><span id="complete-feedback" aria-live="polite"></span></div>
+        <div class="complete-row"><span id="complete" role="status">${homeworkStatus(state,studyLesson)}</span></div>
       </section>
     </article>`;
 }
@@ -432,9 +411,7 @@ function updatePackProgress() {
   } else {
     document.getElementById("pack-goal-summary").textContent = `${progress.goals.filter(goal=>goal<80).length} / ${lessonPacks[id].goals.length} 项学习目标已掌握`;
   }
-  const complete = document.getElementById("complete");
-  complete.setAttribute("aria-pressed",progress.completed);
-  complete.textContent = progress.completed ? "已完成 · 撤销" : "标记课程已完成";
+  document.getElementById("complete").textContent = homeworkStatus(progress,id);
 }
 
 function renderPack(id,panel) {
@@ -501,12 +478,6 @@ function renderPack(id,panel) {
     updatePackProgress();
     sync.record("goal",String(goal),selected,id);
   });
-  document.getElementById("complete").addEventListener("click",() => {
-    session.state.completed=!session.state.completed;
-    updatePackProgress();
-    document.getElementById("complete-feedback").textContent=session.state.completed?"已记入课程进度。":"已撤销完成标记。";
-    sync.record("complete","",session.state.completed,id);
-  });
 }
 
 function render(force = false, scroll = true) {
@@ -530,6 +501,7 @@ function render(force = false, scroll = true) {
   }
   if (rawView === "quiz" && target === "homework") target = "homework_ped";
   else if (rawView === "quiz" && target === "homework-old") target = "homework";
+  if (rawView === "day" && calendar[Number(target)-1] && !lessonMaterials[Number(target)]) rawView = "schedule";
   const packId = rawView === "day" && Object.hasOwn(lessonPacks,Number(target)) ? Number(target) : null;
   if (revisedAssessmentKeys[packId] && anchor) {
     const legacy = anchor.endsWith("-old") ? anchor.slice(0,-4) : null;
@@ -560,9 +532,7 @@ function render(force = false, scroll = true) {
     if (view==="pack") renderPack(packId,panel);
     else if (view==="home") {
       content.innerHTML = dashboard();
-      const hero = document.getElementById("hero-plot");
-      if (hero) heroPlot(hero);
-      else setupAccountControls(sync);
+      setupAccountControls(sync);
     } else if (view==="schedule") content.innerHTML = schedule();
     else if (view==="lesson") {
       content.innerHTML = lesson();
@@ -575,14 +545,6 @@ function render(force = false, scroll = true) {
         document.getElementById("goal-summary").textContent = `${state.goals.filter(goal=>goal<80).length} / 7 项学习目标已掌握`;
         save();
         sync.record("goal",String(i),input.checked);
-      });
-      document.getElementById("complete").addEventListener("click",event => {
-        state.completed = !state.completed;
-        event.target.setAttribute("aria-pressed",state.completed);
-        event.target.textContent = state.completed ? "已完成 · 撤销" : "标记课程已完成";
-        document.getElementById("complete-feedback").textContent = state.completed ? "已记入课程路线。" : "已撤销完成标记。";
-        save();
-        sync.record("complete","",state.completed);
       });
     } else if (view==="review") content.innerHTML = errorBank();
     else if (view==="quiz") {

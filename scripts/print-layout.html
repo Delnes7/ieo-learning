@@ -28,9 +28,6 @@
   <script src="../docs/assets/imported-readers.js"></script>
   <script src="../docs/assets/lesson-packs.js"></script>
   <script src="../docs/assets/packs-micro.js"></script>
-  <script src="../docs/assets/packs-macro.js"></script>
-  <script src="../docs/assets/packs-finance.js"></script>
-  <script src="../docs/assets/packs-review.js"></script>
   <script src="../docs/assets/beginner-guide.js"></script>
   <script src="../docs/assets/explain-more.js"></script>
   <script src="../docs/assets/visual-lessons.js"></script>
@@ -65,6 +62,11 @@
     function renderPrintLayout() {
       const [route,day,mode] = location.hash.slice(1).split("/");
       const id = route === "day" ? Number(day) : 1;
+      if (id !== 1 && !Object.hasOwn(lessonPacks,id)) {
+        sheet.innerHTML = "";
+        sheet.dataset.view = "unpublished";
+        return;
+      }
       const answers = (id === 1 ? route : mode) === "answers";
       sheet.dataset.view = answers ? "answers" : "print";
       if (id === 1) delete sheet.dataset.pack;

@@ -687,3 +687,5 @@ details p { color: var(--ink); margin-top: 5px; }
 }
 .presence-history [data-state="online"] { color: #126648; background: #def6eb; }
 .presence-period > span { display: inline-block; }
+
+.home-lesson { display: block; min-height: 0; margin-bottom: 24px; }

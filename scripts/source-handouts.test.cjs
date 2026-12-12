@@ -8,7 +8,7 @@ const context={};vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs/assets/source-handouts.js'),'utf8')+'\nthis.handouts=sourceHandouts',context);
 const normal=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,'');
 test('Imported handouts retain the provided section text, figures, questions and teacher answers',()=>{
- for(let day=1;day<=21;day++){
+ for(let day=1;day<=6;day++){
   const n=String(day).padStart(2,'0'), source=fs.readFileSync(path.join(root,`Day_${n}_Handout.md`),'utf8');
   const pieces=source.split(/^### /m).slice(1), handout=context.handouts[day];
   assert.equal(handout.sections.length,pieces.length,`day ${n}`);

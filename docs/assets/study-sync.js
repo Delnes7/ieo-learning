@@ -11,6 +11,34 @@ function canUseLesson(info,lessonId = studyLesson) {
     (info.isTeacher || (info.isStudent && lessonUnlocked(info.releases,info.user.id,lessonId))));
 }
 
+function homeworkKey(day) {
+  return day === studyLesson ? "homework_ped" : assessmentKey(day,"homework");
+}
+
+function homeworkSubmitted(progress,day) {
+  return Object.hasOwn(progress.attempts,homeworkKey(day));
+}
+
+function homeworkStatus(progress,day) {
+  return homeworkSubmitted(progress,day) ? "课后作业已提交 · 课程已完成" : "提交课后作业后完成本课";
+}
+
+function nextStudentLesson(info,days) {
+  const unlockedAt = new Map();
+  for (const release of info.releases) {
+    if (release.student_id !== info.user?.id || !release.unlocked) continue;
+    const timestamp = Date.parse(release.changed_at) || 0;
+    unlockedAt.set(release.lesson_id,Math.max(timestamp,unlockedAt.get(release.lesson_id) ?? 0));
+  }
+  const events = info.events.filter(event=>event.student_id === info.user?.id);
+  return days.filter(day=>canUseLesson(info,day))
+    .sort((a,b)=>(unlockedAt.get(b) ?? 0)-(unlockedAt.get(a) ?? 0) || b-a)
+    .find(day=>{
+      const groups = day === studyLesson ? quizzes : packAssessments(day);
+      return !homeworkSubmitted(studyFromEvents(events,groups,day).state,day);
+    });
+}
+
 function emptyStudy() {
   return {goals:[], attempts:{}, drafts:{}, errors:{}, completed:false};
 }
@@ -158,7 +186,7 @@ function createStudySync(client, notify, options = {}) {
       try {
         const [roster,access] = await Promise.all([
           client.from("ieo_teacher_students").select("teacher_id,student_id,student_label"),
-          client.from("ieo_lesson_access").select("teacher_id,student_id,lesson_id,unlocked")
+          client.from("ieo_lesson_access").select("teacher_id,student_id,lesson_id,unlocked,changed_at")
         ]);
         if (account !== current) return;
         if (roster.error || access.error) throw roster.error ?? access.error;
